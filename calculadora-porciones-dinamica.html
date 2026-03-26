@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Calculadora de Porciones · Food Passport</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0F0E0C;--surface:#181714;--surface2:#201E1B;--surface3:#2A2723;
+  --border:#333028;--border2:#3D3A34;
+  --text:#F0EBE0;--text2:#A09880;--text3:#635E55;
+  --amber:#E8A030;--amber-soft:#2A2010;--amber-glow:rgba(232,160,48,0.15);
+  --green:#4A8C5A;--green-bg:#0F1F12;--green-border:#1E4028;
+  --blue:#4A7EA8;--blue-bg:#0A1520;--blue-border:#1A3548;
+  --red:#C05050;--red-bg:#200A0A;
+  --radius:12px;--radius-lg:18px;
+  --ff-display:'Playfair Display',Georgia,serif;
+  --ff-body:'Outfit',system-ui,sans-serif;
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:var(--ff-body);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:0.6}
+
+/* ── HEADER ── */
+.header{position:sticky;top:0;z-index:200;background:rgba(15,14,12,0.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 2rem;height:56px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:var(--ff-display);font-size:19px;font-weight:700;letter-spacing:-0.02em;color:var(--text)}
+.logo em{font-style:italic;color:var(--amber)}
+.header-right{display:flex;align-items:center;gap:12px}
+.header-badge{font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);border:1px solid var(--border2);border-radius:20px;padding:4px 12px}
+.btn-upload-header{background:transparent;border:1px solid var(--amber);color:var(--amber);border-radius:8px;padding:5px 14px;font-family:var(--ff-body);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;letter-spacing:0.04em}
+.btn-upload-header:hover{background:var(--amber);color:#0F0E0C}
+.btn-manage-header{background:transparent;border:1px solid var(--border2);color:var(--text2);border-radius:8px;padding:5px 14px;font-family:var(--ff-body);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;letter-spacing:0.04em}
+.btn-manage-header:hover{border-color:var(--text2);color:var(--text)}
+
+/* ── MANAGE MODAL ── */
+.manage-section-title{font-size:11px;font-weight:600;letter-spacing:0.09em;text-transform:uppercase;color:var(--text3);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.manage-recipe-row{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface2);margin-bottom:8px;transition:border-color 0.15s}
+.manage-recipe-row:hover{border-color:var(--border2)}
+.manage-recipe-row.deleting{opacity:0.4;pointer-events:none}
+.mrr-info{flex:1;min-width:0}
+.mrr-name{font-size:14px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrr-meta{font-size:12px;color:var(--text3);margin-top:1px}
+.mrr-badge{font-size:10px;font-weight:600;padding:2px 7px;border-radius:5px;letter-spacing:0.05em;margin-right:6px}
+.mrr-badge.builtin{background:var(--surface3);color:var(--text3);border:1px solid var(--border2)}
+.mrr-badge.imported{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.mrr-active{font-size:11px;color:var(--amber);font-weight:600}
+.btn-del-recipe{background:transparent;border:1px solid transparent;color:var(--text3);border-radius:7px;padding:5px 10px;font-family:var(--ff-body);font-size:12px;font-weight:500;cursor:pointer;transition:all 0.15s;white-space:nowrap;flex-shrink:0}
+.btn-del-recipe:hover{border-color:var(--red);color:var(--red);background:var(--red-bg)}
+.btn-del-recipe.confirm{border-color:var(--red);color:var(--red);background:var(--red-bg)}
+.manage-empty{text-align:center;padding:1.5rem;font-size:13px;color:var(--text3)}
+.manage-section{margin-bottom:1.5rem}
+
+/* ── LAYOUT ── */
+.app{max-width:1100px;margin:0 auto;padding:2.5rem 1.5rem 5rem;position:relative;z-index:1}
+
+/* ── HERO ── */
+.hero{margin-bottom:2rem}
+.hero-eyebrow{font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--amber);margin-bottom:0.75rem}
+.hero-title{font-family:var(--ff-display);font-size:clamp(28px,4.5vw,44px);font-weight:400;letter-spacing:-0.03em;line-height:1.1;color:var(--text);margin-bottom:0.5rem}
+.hero-title em{font-style:italic;color:var(--amber)}
+.hero-sub{font-size:15px;color:var(--text2);max-width:560px}
+
+/* ── UPLOAD ZONE ── */
+.upload-section{margin-bottom:2rem}
+.upload-zone{border:2px dashed var(--border2);border-radius:var(--radius-lg);padding:2.5rem 2rem;text-align:center;transition:all 0.2s;cursor:pointer;background:var(--surface);position:relative}
+.upload-zone.drag-over{border-color:var(--amber);background:var(--amber-soft);box-shadow:0 0 0 4px var(--amber-glow)}
+.upload-zone:hover{border-color:var(--border2);background:var(--surface2)}
+.upload-icon{font-size:36px;margin-bottom:0.75rem;opacity:0.6}
+.upload-title{font-family:var(--ff-display);font-size:20px;font-weight:400;color:var(--text);margin-bottom:0.4rem}
+.upload-sub{font-size:14px;color:var(--text2);margin-bottom:1.25rem}
+.upload-sub span{color:var(--amber)}
+.btn-browse{background:var(--amber);color:#0F0E0C;border:none;border-radius:8px;padding:9px 22px;font-family:var(--ff-body);font-size:14px;font-weight:600;cursor:pointer;transition:opacity 0.15s}
+.btn-browse:hover{opacity:0.85}
+.upload-hint{font-size:12px;color:var(--text3);margin-top:1rem}
+#file-input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+
+/* ── PARSE PREVIEW ── */
+.parse-preview{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:1.5rem;animation:fadeUp 0.3s ease}
+.parse-header{background:var(--surface2);padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.parse-title{font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--text2)}
+.parse-actions{display:flex;gap:8px}
+.btn-sm{border:1px solid var(--border2);background:transparent;color:var(--text2);border-radius:8px;padding:5px 14px;font-family:var(--ff-body);font-size:12px;font-weight:500;cursor:pointer;transition:all 0.15s}
+.btn-sm:hover{border-color:var(--amber);color:var(--amber)}
+.btn-sm.primary{background:var(--amber);border-color:var(--amber);color:#0F0E0C;font-weight:600}
+.btn-sm.primary:hover{opacity:0.85}
+.btn-sm.danger{border-color:var(--red);color:var(--red)}
+.btn-sm.danger:hover{background:var(--red-bg)}
+.parse-body{padding:1.25rem}
+.parsed-recipe-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:10px}
+.parsed-recipe-card:last-child{margin-bottom:0}
+.prc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem}
+.prc-name{font-family:var(--ff-display);font-size:17px;font-weight:400;color:var(--text)}
+.prc-meta{display:flex;gap:8px;align-items:center}
+.prc-badge{font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px;letter-spacing:0.04em}
+.prc-badge.green{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.prc-badge.amber{background:var(--amber-soft);color:var(--amber);border:1px solid rgba(232,160,48,0.2)}
+.prc-ings{display:flex;flex-wrap:wrap;gap:6px}
+.prc-ing-chip{font-size:12px;background:var(--surface3);color:var(--text2);border-radius:6px;padding:3px 10px;border:1px solid var(--border)}
+.prc-warning{font-size:12px;color:var(--amber);margin-top:8px;display:flex;align-items:center;gap:5px}
+
+/* ── CONTROLS ── */
+.controls{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;display:grid;grid-template-columns:1fr auto auto;gap:1rem;align-items:end;margin-bottom:1.5rem}
+@media(max-width:640px){.controls{grid-template-columns:1fr 1fr}}
+.control-group label{display:block;font-size:11px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.control-group select,.control-group input{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);padding:10px 14px;font-family:var(--ff-body);font-size:15px;font-weight:500;color:var(--text);outline:none;appearance:none;-webkit-appearance:none;transition:border-color 0.2s,box-shadow 0.2s}
+.control-group select:focus,.control-group input:focus{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-glow)}
+.control-group select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23635E55' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px;cursor:pointer}
+.portion-input-wrap{position:relative;display:flex;align-items:center}
+.portion-input-wrap input{padding-right:48px;text-align:center;font-size:20px;font-weight:600}
+.portion-unit{position:absolute;right:14px;font-size:12px;color:var(--text3);pointer-events:none}
+.btn-copy{background:var(--amber);color:#0F0E0C;border:none;border-radius:var(--radius);padding:10px 20px;font-family:var(--ff-body);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:opacity 0.15s,transform 0.1s;height:48px}
+.btn-copy:hover{opacity:0.88}
+.btn-copy:active{transform:scale(0.97)}
+.btn-copy.copied{background:var(--green);color:#fff}
+
+/* ── RECIPE TABS ── */
+.recipe-tabs{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap}
+.tab{font-family:var(--ff-body);font-size:13px;font-weight:500;padding:8px 18px;border-radius:30px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;transition:all 0.18s}
+.tab:hover{border-color:var(--amber);color:var(--amber)}
+.tab.active{background:var(--amber);color:#0F0E0C;border-color:var(--amber);font-weight:600}
+.tab.imported{border-color:var(--green-border);color:var(--green)}
+.tab.imported.active{background:var(--green);color:#fff;border-color:var(--green)}
+.tab-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:middle;opacity:0.7}
+
+/* ── TABLE ── */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;animation:fadeUp 0.3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.ing-table{width:100%;border-collapse:collapse}
+.ing-table thead tr{background:var(--surface2);border-bottom:1px solid var(--border)}
+.ing-table thead th{font-size:11px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--text3);padding:12px 16px;text-align:left}
+.ing-table thead th.center{text-align:center}
+.ing-table tbody tr{border-bottom:1px solid var(--border);transition:background 0.15s}
+.ing-table tbody tr:last-child{border-bottom:none}
+.ing-table tbody tr:hover{background:var(--surface2)}
+.ing-table td{padding:13px 16px;vertical-align:middle}
+.td-name{font-size:14px;font-weight:500;color:var(--text)}
+.td-name .original{font-size:12px;color:var(--text3);margin-top:2px}
+.td-unit{text-align:center}
+.unit-cell{display:flex;flex-direction:column;gap:5px;align-items:center}
+.unit-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;font-size:13px;font-weight:500;width:fit-content}
+.unit-pill.g{background:var(--surface3);color:var(--text)}
+.unit-pill.ml{background:var(--blue-bg);color:#7AAAE0;border:1px solid var(--blue-border)}
+.unit-pill.cup{background:var(--amber-soft);color:var(--amber);border:1px solid rgba(232,160,48,0.15)}
+.unit-pill .dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.unit-pill.g .dot{background:#555}
+.unit-pill.ml .dot{background:#4A80BE}
+.unit-pill.cup .dot{background:var(--amber)}
+.unit-pill .lbl{font-size:10px;opacity:0.6;font-weight:400}
+.unit-na{font-size:13px;color:var(--text3);font-style:italic}
+.cat-row td{background:var(--surface2);font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);padding:6px 16px}
+
+/* ── TOTALS ── */
+.totals-bar{display:flex;gap:12px;margin-top:1.25rem;flex-wrap:wrap}
+.total-chip{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:12px 18px;display:flex;flex-direction:column;gap:2px;flex:1;min-width:130px}
+.total-chip .t-label{font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--text3)}
+.total-chip .t-val{font-size:22px;font-weight:600;color:var(--text)}
+.total-chip .t-unit{font-size:12px;color:var(--text2)}
+.imported-chip{border-color:var(--green-border)!important}
+.imported-chip .t-label{color:var(--green)!important}
+
+/* ── SOURCE LABEL ── */
+.source-label{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;padding:4px 10px;border-radius:6px;margin-bottom:1rem}
+.source-label.builtin{background:var(--surface2);color:var(--text3);border:1px solid var(--border)}
+.source-label.imported{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+
+/* ── FOOTNOTE ── */
+.footnote{margin-top:1.5rem;padding:1rem 1.25rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);border-left:3px solid var(--amber);font-size:13px;color:var(--text2);line-height:1.7}
+.footnote strong{color:var(--text);font-weight:600}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:3rem 2rem;color:var(--text3)}
+.empty-state-icon{font-size:40px;margin-bottom:1rem;opacity:0.4}
+.empty-state p{font-size:14px}
+
+/* ── MODAL OVERLAY ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:300;display:flex;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(4px)}
+.modal-bg.hidden{display:none}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-lg);width:100%;max-width:680px;max-height:90vh;overflow-y:auto;animation:fadeUp 0.25s ease}
+.modal-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:1}
+.modal-title{font-family:var(--ff-display);font-size:20px;font-weight:400;color:var(--text)}
+.modal-close{background:none;border:none;color:var(--text3);font-size:22px;cursor:pointer;line-height:1;padding:2px 6px;border-radius:4px}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:1.5rem}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;z-index:999;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:10px 18px;font-size:13px;color:var(--text);box-shadow:0 8px 24px rgba(0,0,0,0.5);transform:translateY(12px);opacity:0;transition:all 0.25s;pointer-events:none;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:var(--green-border);color:var(--green)}
+.toast.error{border-color:#8B2020;color:var(--red)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:700px){
+  .app{padding:1.5rem 1rem 4rem}
+  .ing-table thead th:nth-child(3),.ing-table tbody td:nth-child(3){display:none}
+  .header{padding:0 1rem}
+  .btn-upload-header span,.btn-manage-header span{display:none}
+}
+@media print{
+  .header,.controls .btn-copy,.recipe-tabs,.upload-section,.modal-bg{display:none!important}
+  body{background:#fff;color:#000}
+  .table-wrap{border:1px solid #ccc}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">Food<em>Passport</em></div>
+  <div class="header-right">
+    <span class="header-badge">Calculadora de porciones</span>
+    <button class="btn-upload-header" onclick="openUploadModal()">↑ <span>Subir recetas</span></button>
+    <button class="btn-manage-header" onclick="openManageModal()">⋯ <span>Gestionar</span></button>
+  </div>
+</header>
+
+<!-- UPLOAD MODAL -->
+<div class="modal-bg hidden" id="upload-modal" onclick="handleModalBgClick(event)">
+  <div class="modal" id="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">Importar recetas desde .txt</span>
+      <button class="modal-close" onclick="closeUploadModal()">×</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="upload-zone" id="upload-zone" ondragover="onDragOver(event)" ondragleave="onDragLeave()" ondrop="onDrop(event)">
+        <input type="file" id="file-input" accept=".txt,text/plain" onchange="onFileChange(event)"/>
+        <div class="upload-icon">📄</div>
+        <div class="upload-title">Arrastra tu archivo .txt aquí</div>
+        <div class="upload-sub">o <span>haz clic para explorar</span></div>
+        <button class="btn-browse" onclick="document.getElementById('file-input').click();event.stopPropagation()">Seleccionar archivo</button>
+        <div class="upload-hint">Formatos aceptados: .txt con lista de ingredientes en cualquier formato libre</div>
+      </div>
+
+      <div id="parse-preview-modal" style="margin-top:1.25rem"></div>
+
+      <div class="footnote" style="margin-top:1rem">
+        <strong>Formato reconocido automáticamente.</strong> El parser detecta:
+        recetas separadas por nombre + ":", ingredientes con cantidad + unidad, líneas con guión o asterisco,
+        bloques de sección como "** Ingredientes **". Cuanto más estructurado el archivo, mejor la lectura.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm" onclick="closeUploadModal()">Cancelar</button>
+      <button class="btn-sm primary" id="btn-confirm-import" onclick="confirmImport()" style="display:none">Importar recetas</button>
+    </div>
+  </div>
+</div>
+
+<!-- MANAGE RECIPES MODAL -->
+<div class="modal-bg hidden" id="manage-modal" onclick="handleManageBgClick(event)">
+  <div class="modal" style="max-width:600px" id="manage-box">
+    <div class="modal-header">
+      <span class="modal-title">Gestionar recetas</span>
+      <button class="modal-close" onclick="closeManageModal()">×</button>
+    </div>
+    <div class="modal-body" id="manage-body"></div>
+    <div class="modal-footer">
+      <button class="btn-sm danger" id="btn-delete-all-imported" onclick="deleteAllImported()" style="margin-right:auto">Eliminar todas las importadas</button>
+      <button class="btn-sm" onclick="closeManageModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="app">
+  <div class="hero">
+    <div class="hero-eyebrow" id="hero-eyebrow">Arroces especiales · Food Passport</div>
+    <h1 class="hero-title">Escala tus <em>recetas</em><br>con precisión</h1>
+    <p class="hero-sub">Selecciona una receta, ajusta el número de porciones y obtén equivalencias en gramos, mililitros y tazas al instante.</p>
+  </div>
+
+  <div class="controls">
+    <div class="control-group">
+      <label>Receta</label>
+      <select id="recipe-select" onchange="onRecipeChange()"></select>
+    </div>
+    <div class="control-group">
+      <label>Número de porciones</label>
+      <div class="portion-input-wrap">
+        <input type="number" id="portions" value="1" min="1" max="500" step="1" oninput="render()"/>
+        <span class="portion-unit">porc.</span>
+      </div>
+    </div>
+    <button class="btn-copy" onclick="copyList()" id="btn-copy">Copiar lista ↗</button>
+  </div>
+
+  <div class="recipe-tabs" id="recipe-tabs"></div>
+  <div id="source-label-wrap"></div>
+  <div class="table-wrap" id="table-wrap"></div>
+  <div class="totals-bar" id="totals-bar"></div>
+  <div class="footnote" id="footnote">
+    <strong>Estándares de conversión:</strong>
+    1 taza arroz = 200 g · 1 taza líquido = 250 ml · 1 taza arvejas/legumbres = 145 g · 1 taza maíz = 165 g · 1 taza harina = 120 g · 1 taza azúcar = 200 g ·
+    1 diente ajo ≈ 5 g · 1 cebolla ≈ 150 g · 1 zanahoria ≈ 100 g · 1 pimentón ≈ 150 g · 1 rama cebolla larga ≈ 30 g.
+    Fracciones de taza: estándar de cocina (1/8, 1/4, 1/3, 1/2, 2/3, 3/4).
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   DENSITY DATABASE
+═══════════════════════════════════════════════════════════════════ */
+const DENSITIES = {
+  arroz:       {g:200, ml:null},
+  harina:      {g:120, ml:null},
+  azucar:      {g:200, ml:null},
+  sal:         {g:240, ml:null},
+  avena:       {g:90,  ml:null},
+  maizena:     {g:120, ml:null},
+  cacao:       {g:85,  ml:null},
+  cafe:        {g:85,  ml:null},
+  arvejas:     {g:145, ml:null},
+  frijoles:    {g:175, ml:null},
+  lentejas:    {g:190, ml:null},
+  maiz:        {g:165, ml:null},
+  agua:        {g:250, ml:250},
+  leche:       {g:245, ml:245},
+  caldo:       {g:250, ml:250},
+  aceite:      {g:218, ml:240},
+  vinagre:     {g:240, ml:240},
+  crema:       {g:240, ml:240},
+  jugo:        {g:245, ml:245},
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   PIECE-WEIGHT DATABASE (grams per 1 unit)
+═══════════════════════════════════════════════════════════════════ */
+const PIECE_WEIGHTS = {
+  cebolla:20,  huevo:60, ajo:5, diente:5,
+  zanahoria:100, tomate:120, pimentón:150, pimenton:150,
+  papa:150, platano:120, aguacate:200, limon:60, naranja:180,
+  mango:300, banano:120, lata:400, pollo:1200, pechuga:300,
+  filete:200, costilla:250, chorizo:80, salchicha:60, morcilla:80,
+  'cebolla larga':30, 'cebolla cabezona':150, rama:30,
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   BUILT-IN RECIPES
+═══════════════════════════════════════════════════════════════════ */
+const BUILTIN_RECIPES = [];
+const _ARCHIVED_BUILTIN = [
+  {
+    name:'Arroz Ranchero', basePortions:6, source:'builtin',
+    ingredients:[
+      {name:'Arroz',qty:4,unit:'cup',densityKey:'arroz',category:'Granos'},
+      {name:'Caldo de pollo / agua',qty:7,unit:'cup',densityKey:'caldo',category:'Líquidos'},
+      {name:'Chorizo en rodajas',qty:150,unit:'g',category:'Proteínas'},
+      {name:'Carne de cerdo en cubos',qty:150,unit:'g',category:'Proteínas'},
+      {name:'Arvejas',qty:1,unit:'cup',densityKey:'arvejas',category:'Vegetales'},
+      {name:'Zanahoria en cubitos',qty:1,unit:'piece',gPerUnit:100,category:'Vegetales'},
+      {name:'Maíz tierno',qty:1,unit:'cup',densityKey:'maiz',category:'Vegetales'},
+      {name:'Cebolla picada',qty:1,unit:'piece',gPerUnit:150,category:'Aromáticos'},
+      {name:'Ajo picado',qty:2,unit:'piece',gPerUnit:5,category:'Aromáticos'},
+      {name:'Pimentón rojo',qty:1,unit:'piece',gPerUnit:150,category:'Aromáticos'},
+      {name:'Sal, comino, pimienta, laurel',qty:1,unit:'spice',category:'Especias'},
+    ]
+  },
+  {
+    name:'Arroz Mar y Tierra', basePortions:6, source:'builtin',
+    ingredients:[
+      {name:'Arroz',qty:4,unit:'cup',densityKey:'arroz',category:'Granos'},
+      {name:'Caldo de mariscos',qty:7,unit:'cup',densityKey:'caldo',category:'Líquidos'},
+      {name:'Pechuga de pollo',qty:150,unit:'g',category:'Proteínas'},
+      {name:'Camarones',qty:150,unit:'g',category:'Proteínas'},
+      {name:'Cebolla picada',qty:1,unit:'piece',gPerUnit:150,category:'Aromáticos'},
+      {name:'Ajo picado',qty:2,unit:'piece',gPerUnit:5,category:'Aromáticos'},
+      {name:'Pimentón rojo',qty:1,unit:'piece',gPerUnit:150,category:'Aromáticos'},
+      {name:'Cebolla larga',qty:1,unit:'piece',gPerUnit:30,category:'Aromáticos'},
+      {name:'Arvejas',qty:1,unit:'cup',densityKey:'arvejas',category:'Vegetales'},
+      {name:'Pimienta, comino, laurel, paprika, achiote',qty:1,unit:'spice',category:'Especias'},
+    ]
+  },
+  {
+    name:'Arroz Campestre', basePortions:6, source:'builtin',
+    ingredients:[
+      {name:'Arroz',qty:4,unit:'cup',densityKey:'arroz',category:'Granos'},
+      {name:'Caldo de pollo',qty:7,unit:'cup',densityKey:'caldo',category:'Líquidos'},
+      {name:'Pechuga de pollo',qty:150,unit:'g',category:'Proteínas'},
+      {name:'Cerdo en cubos',qty:150,unit:'g',category:'Proteínas'},
+      {name:'Cebolla picada',qty:1,unit:'piece',gPerUnit:150,category:'Aromáticos'},
+      {name:'Ajo',qty:2,unit:'piece',gPerUnit:5,category:'Aromáticos'},
+      {name:'Pimentón rojo',qty:1,unit:'piece',gPerUnit:150,category:'Aromáticos'},
+      {name:'Arvejas',qty:1,unit:'cup',densityKey:'arvejas',category:'Vegetales'},
+      {name:'Maíz',qty:1,unit:'cup',densityKey:'maiz',category:'Vegetales'},
+      {name:'Paprika, pimienta, soja',qty:1,unit:'spice',category:'Especias'},
+    ]
+  }
+]; // end _ARCHIVED_BUILTIN
+
+/* ═══════════════════════════════════════════════════════════════════
+   TXT PARSER
+   Handles free-form recipe text like the Food Passport format.
+═══════════════════════════════════════════════════════════════════ */
+function parseTxtRecipes(text) {
+  const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+  const recipes = [];
+  let current = null;
+  let inIngredients = false;
+
+  // Patterns for recipe name detection
+  const recipeNamePat = /^(.{3,60}?)\s*:\s*$/;
+  // Ingredient line patterns
+  const ingPatterns = [
+    // "- 4 tazas de arroz" / "* 150 g de carne"
+    /^[-*•·]\s*(.+)/,
+    // "4 tazas de arroz"
+    /^\d/,
+  ];
+  // Number + unit + description
+  const qtyPat = /^([\d]+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)\s*(g|kg|ml|l|L|tazas?|cups?|cdas?|cdtas?|tbsp|tsp|oz|lb|unidades?|u\.?|dientes?|ramas?|cabezas?|porciones?)\.?\s+(?:de\s+)?(.+)/i;
+  const qtyPat2 = /^([\d]+(?:[.,]\d+)?)\s+(g|kg|ml|l|L)\b\s*(?:de\s+)?(.+)/i;
+  const skipPat = /^\*\*|^ingredientes|^preparaci|^instrucciones|^pasos|^modo de|^para la/i;
+  const spicePat = /sal|especia|condimento|saz[oó]n|adobo|marinada|al gusto/i;
+
+  for (const line of lines) {
+    if (!line || line.length < 2) continue;
+
+    // Detect section headers to skip
+    if (skipPat.test(line)) { inIngredients = true; continue; }
+
+    // Detect recipe name: line ending in ":" or line that's a standalone title
+    const nameMatch = recipeNamePat.exec(line);
+    if (nameMatch && !line.match(/^[-*•·\d]/)) {
+      current = { name: cleanStr(nameMatch[1]), basePortions: 6, source: 'imported', ingredients: [], _warnings: [] };
+      recipes.push(current);
+      inIngredients = false;
+      continue;
+    }
+
+    // If no current recipe, start a catch-all
+    if (!current) {
+      current = { name: 'Receta importada', basePortions: 6, source: 'imported', ingredients: [], _warnings: [] };
+      recipes.push(current);
+    }
+
+    // Detect ingredient lines
+    let ingText = null;
+    for (const pat of ingPatterns) {
+      const m = pat.exec(line);
+      if (m) { ingText = m[1] || line; break; }
+    }
+    if (!ingText && /^\d/.test(line)) ingText = line;
+    if (!ingText) continue;
+
+    ingText = ingText.trim();
+    // Try to parse qty + unit + name
+    let parsed = parseIngredientLine(ingText);
+    if (parsed) {
+      current.ingredients.push(parsed);
+    }
+  }
+
+  // Remove empty recipes
+  return recipes.filter(r => r.ingredients.length > 0);
+}
+
+function cleanStr(s) {
+  return s.replace(/\*+/g,'').replace(/^\s+|\s+$/g,'').replace(/\s{2,}/g,' ');
+}
+
+function parseIngredientLine(text) {
+  text = cleanStr(text);
+  if (!text || text.length < 2) return null;
+
+  // Unit aliases → canonical
+  const unitMap = {
+    'tazas':'cup','taza':'cup','cups':'cup','cup':'cup',
+    'g':'g','gr':'g','grs':'g','gramos':'g',
+    'kg':'kg','kilogramo':'kg','kilogramos':'kg',
+    'ml':'ml','mililitros':'ml',
+    'l':'L','litros':'L','litro':'L','L':'L',
+    'cda':'cda','cdas':'cda','cucharada':'cda','cucharadas':'cda','tbsp':'cda',
+    'cdta':'cdta','cdtas':'cdta','cucharadita':'cdta','cucharaditas':'cdta','tsp':'cdta',
+    'oz':'oz','lb':'lb',
+    'unidad':'piece','unidades':'piece','u':'piece',
+    'diente':'piece','dientes':'piece',
+    'rama':'piece','ramas':'piece',
+    'cabeza':'piece','cabezas':'piece',
+  };
+
+  // Pattern: qty unit name  (e.g. "4 tazas de arroz", "150 g de carne")
+  const m1 = text.match(/^([\d]+(?:[.,]\d+)?(?:\s*\/\s*[\d]+)?)\s+(tazas?|cups?|kg|g|gr|ml|litros?|l|L|cdas?|cdtas?|tbsp|tsp|oz|lb|unidades?|dientes?|ramas?|cabezas?|u)\b\.?\s*(?:de\s+)?(.+)/i);
+  if (m1) {
+    const qty = parseQty(m1[1]);
+    const unitRaw = m1[2].toLowerCase().replace(/s$/,'').trim();
+    const unit = unitMap[unitRaw] || unitMap[m1[2].toLowerCase()] || 'g';
+    const name = cleanStr(m1[3]);
+    return buildIng(name, qty, unit);
+  }
+
+  // Pattern: qty g/kg/ml at start
+  const m2 = text.match(/^([\d]+(?:[.,]\d+)?)\s*(g|kg|ml|L|l)\s+(?:de\s+)?(.+)/i);
+  if (m2) {
+    const qty = parseQty(m2[1]);
+    const unit = unitMap[m2[2].toLowerCase()] || m2[2];
+    const name = cleanStr(m2[3]);
+    return buildIng(name, qty, unit);
+  }
+
+  // Pattern: "1 cebolla picada" or "2 dientes de ajo" (number + item, no explicit unit)
+  const m3 = text.match(/^(\d+(?:[.,]\d+)?)\s+((?!g\b|kg\b|ml\b|taza).+)/i);
+  if (m3) {
+    const qty = parseQty(m3[1]);
+    const name = cleanStr(m3[2].replace(/^de\s+/i,''));
+    return buildIng(name, qty, 'piece');
+  }
+
+  // No quantity found — treat as "al gusto" / spice
+  const spicePat = /sal|especia|condimento|saz[oó]n|adobo|marinada|al gusto|pimienta|comino|laurel|paprika|achiote|curry|curcuma|oregano|tomillo|perejil|cilantro|jengibre|canela|clavo/i;
+  if (spicePat.test(text)) {
+    return buildIng(text, 1, 'spice');
+  }
+
+  // Fallback: whole line as spice/other
+  return buildIng(text, 1, 'spice');
+}
+
+function parseQty(s) {
+  s = s.trim().replace(',', '.');
+  if (s.includes('/')) {
+    const parts = s.split('/');
+    return parseFloat(parts[0]) / parseFloat(parts[1]);
+  }
+  return parseFloat(s) || 1;
+}
+
+function buildIng(name, qty, unit) {
+  name = name.replace(/\s+/g,' ').trim();
+  if (!name) return null;
+
+  // Infer density key from name
+  const lname = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  let densityKey = null;
+  for (const key of Object.keys(DENSITIES)) {
+    if (lname.includes(key)) { densityKey = key; break; }
+  }
+  // Special cases
+  if (lname.includes('caldo') || lname.includes('consomé') || lname.includes('caldo')) densityKey = 'caldo';
+  if (lname.includes('leche')) densityKey = 'leche';
+  if (lname.includes('aceite')) densityKey = 'aceite';
+
+  // Infer piece weight
+  let gPerUnit = null;
+  if (unit === 'piece') {
+    const lc = lname.replace(/\s+/g,' ');
+    for (const [key, val] of Object.entries(PIECE_WEIGHTS)) {
+      if (lc.includes(key)) { gPerUnit = val; break; }
+    }
+    if (!gPerUnit) gPerUnit = 50; // generic fallback
+  }
+
+  // Infer category
+  const cat = inferCategory(lname);
+
+  return { name, qty, unit, densityKey, gPerUnit, category: cat };
+}
+
+function inferCategory(lname) {
+  if (/pollo|carne|res|cerdo|chorizo|camar[oó]n|camaron|pescado|salmon|atun|mariscos|pechuga|costilla|morcilla|tocineta|jam[oó]n|salchicha/.test(lname)) return 'Proteínas';
+  if (/arroz|pasta|harina|pan|maiz|papa|yuca|platano|arepa|tortilla|cebada|quinoa|avena/.test(lname)) return 'Granos y almidones';
+  if (/caldo|agua|leche|crema|jugo|vino|cerveza|coco|tomate.*lata|salsa.*tomate/.test(lname)) return 'Líquidos';
+  if (/arvejas|frijol|lenteja|garbanzo|soya|alverjitas/.test(lname)) return 'Legumbres';
+  if (/zanahoria|brocoli|espinaca|lechuga|repollo|apio|calabaz|coliflor|esparragos|remolacha|acelga/.test(lname)) return 'Vegetales';
+  if (/cebolla|ajo|pimenton|tomate|cilantro|perejil|apio/.test(lname)) return 'Aromáticos';
+  if (/aceite|mantequilla|margarina/.test(lname)) return 'Grasas';
+  if (/sal|pimienta|comino|laurel|paprika|achiote|curry|oregano|tomillo|canela|especia|condimento|saz[oó]n|al gusto/.test(lname)) return 'Especias';
+  if (/azucar|panela|miel|sirop/.test(lname)) return 'Endulzantes';
+  return 'Otros';
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   CONVERSION ENGINE
+═══════════════════════════════════════════════════════════════════ */
+function convert(ing, scaledQty) {
+  const u = ing.unit;
+  let grams=null, ml=null, cups=null;
+  const d = ing.densityKey ? DENSITIES[ing.densityKey] : null;
+
+  if (u==='g') {
+    grams = scaledQty;
+    if (d) { cups = grams/d.g; if(d.ml) ml = cups*d.ml; }
+  } else if (u==='kg') {
+    grams = scaledQty*1000;
+    if (d) { cups=grams/d.g; if(d.ml) ml=cups*d.ml; }
+  } else if (u==='ml') {
+    ml = scaledQty;
+    grams = d ? (ml/d.ml)*d.g : ml;
+    cups = ml/250;
+  } else if (u==='L') {
+    ml = scaledQty*1000;
+    grams = d ? (ml/d.ml)*d.g : ml;
+    cups = ml/250;
+  } else if (u==='cup') {
+    cups = scaledQty;
+    if (d) { grams=cups*d.g; if(d.ml) ml=cups*d.ml; }
+    else { grams=cups*240; }
+  } else if (u==='cda') {
+    const inG = scaledQty*14.8;
+    grams = d ? inG/250*d.g : inG;
+    ml = inG;
+    cups = inG/250;
+  } else if (u==='cdta') {
+    const inG = scaledQty*4.9;
+    grams = d ? inG/250*d.g : inG;
+    ml = inG;
+    cups = inG/250;
+  } else if (u==='oz') {
+    grams = scaledQty*28.35;
+    cups = grams/(d?d.g:240);
+  } else if (u==='lb') {
+    grams = scaledQty*453.6;
+    cups = grams/(d?d.g:240);
+  } else if (u==='piece') {
+    grams = scaledQty*(ing.gPerUnit||50);
+    cups = null; ml=null;
+  } else if (u==='spice') {
+    grams = scaledQty*12;
+    cups=null; ml=null;
+  }
+
+  return {grams, ml, cups};
+}
+
+/* ── FRACTIONS ── */
+const FRACS = [[1,8],[1,6],[1,4],[1,3],[3,8],[1,2],[5,8],[2,3],[3,4],[7,8],[1,1]];
+function toFrac(dec) {
+  if(dec<=0) return '0';
+  const w=Math.floor(dec), r=dec-w;
+  if(r<0.04) return w>0?`${w}`:'0';
+  let best=FRACS[0],bd=Infinity;
+  for(const [n,dd] of FRACS){const diff=Math.abs(r-n/dd);if(diff<bd){bd=diff;best=[n,dd];}}
+  const[n,dd]=best;
+  const fs=dd===1?'':(n===dd?'':` ${n}/${dd}`);
+  return w>0?`${w}${fs}`:fs.trim()||'1';
+}
+function fmtG(v){if(v===null)return null;if(v>=1000)return (v/1000).toFixed(2).replace(/\.?0+$/,'')+'kg';return Math.round(v)+' g'}
+function fmtML(v){if(v===null)return null;if(v>=1000)return (v/1000).toFixed(2).replace(/\.?0+$/,'')+'L';return Math.round(v)+' ml'}
+function fmtCup(v){if(v===null||v<=0)return null;const s=toFrac(Math.round(v*8)/8);return s+(v>=1.8?' tazas':' taza')}
+function originalLabel(ing){
+  if(ing.unit==='g')return `${ing.qty} g`;
+  if(ing.unit==='kg')return `${ing.qty} kg`;
+  if(ing.unit==='ml')return `${ing.qty} ml`;
+  if(ing.unit==='L')return `${ing.qty} L`;
+  if(ing.unit==='cup')return `${toFrac(ing.qty)} taza${ing.qty>1?'s':''}`;
+  if(ing.unit==='piece')return `${ing.qty} unid.`;
+  if(ing.unit==='cda')return `${ing.qty} cda.`;
+  if(ing.unit==='cdta')return `${ing.qty} cdta.`;
+  if(ing.unit==='spice')return 'al gusto';
+  return `${ing.qty} ${ing.unit}`;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   APP STATE
+═══════════════════════════════════════════════════════════════════ */
+let ALL_RECIPES = [...BUILTIN_RECIPES];
+let currentIdx = 0;
+let pendingImport = [];
+
+function getPortions(){return Math.max(1,parseFloat(document.getElementById('portions').value)||1);}
+function getRecipe(){return ALL_RECIPES[currentIdx]||null;}
+
+/* ═══════════════════════════════════════════════════════════════════
+   RENDER
+═══════════════════════════════════════════════════════════════════ */
+function rebuildSelect() {
+  const sel = document.getElementById('recipe-select');
+  sel.innerHTML = ALL_RECIPES.map((r,i)=>
+    `<option value="${i}"${i===currentIdx?' selected':''}>${r.name}${r.source==='imported'?' ✦':''}</option>`
+  ).join('');
+}
+
+function render() {
+  const recipe = getRecipe();
+  rebuildSelect();
+
+  if(!recipe){
+    document.getElementById('recipe-tabs').innerHTML='';
+    document.getElementById('source-label-wrap').innerHTML='';
+    document.getElementById('totals-bar').innerHTML='';
+    document.getElementById('table-wrap').innerHTML=`
+      <div style="padding:3.5rem 2rem;text-align:center">
+        <div style="font-size:38px;margin-bottom:1rem;opacity:0.25">🍽</div>
+        <div style="font-size:15px;margin-bottom:0.4rem;color:var(--text2)">No hay recetas cargadas</div>
+        <div style="font-size:13px;color:var(--text3)">Usa <strong style="color:var(--amber)">↑ Subir recetas</strong> para importar un archivo .txt</div>
+      </div>`;
+    return;
+  }
+
+  const portions = getPortions();
+  const scale = portions / recipe.basePortions;
+
+  // Tabs
+  document.getElementById('recipe-tabs').innerHTML = ALL_RECIPES.map((r,i)=>`
+    <button class="tab${r.source==='imported'?' imported':''}${i===currentIdx?' active':''}" onclick="switchRecipe(${i})">
+      ${r.source==='imported'?'<span class="tab-dot"></span>':''}${r.name}
+    </button>`).join('');
+
+  // Source label
+  document.getElementById('source-label-wrap').innerHTML =
+    `<div class="source-label ${recipe.source==='imported'?'imported':'builtin'}">
+      ${recipe.source==='imported'?'✦ Receta importada':'· Receta integrada'}
+    </div>`;
+
+  // Group by category
+  const cats = {};
+  recipe.ingredients.forEach(ing=>{
+    if(!cats[ing.category]) cats[ing.category]=[];
+    cats[ing.category].push(ing);
+  });
+
+  let totalG=0, totalML=0, rows='';
+  Object.entries(cats).forEach(([cat,ings])=>{
+    rows+=`<tr class="cat-row"><td colspan="4">${cat}</td></tr>`;
+    ings.forEach(ing=>{
+      const sq=ing.qty*scale;
+      const {grams,ml,cups}=convert(ing,sq);
+      if(grams&&ing.unit!=='spice') totalG+=grams;
+      if(ml) totalML+=ml;
+
+      const gCell=grams!==null?`<div class="unit-pill g"><span class="dot"></span>${fmtG(grams)}<span class="lbl">peso</span></div>`:`<span class="unit-na">—</span>`;
+      const mlCell=ml!==null?`<div class="unit-pill ml"><span class="dot"></span>${fmtML(ml)}<span class="lbl">vol.</span></div>`:`<span class="unit-na">—</span>`;
+      const cupCell=cups!==null?`<div class="unit-pill cup"><span class="dot"></span>${fmtCup(cups)}<span class="lbl">medida</span></div>`:`<span class="unit-na">—</span>`;
+
+      rows+=`<tr>
+        <td class="td-name"><div>${ing.name}</div><div class="original">Base: ${originalLabel(ing)}</div></td>
+        <td class="td-unit"><div class="unit-cell">${gCell}</div></td>
+        <td class="td-unit"><div class="unit-cell">${mlCell}</div></td>
+        <td class="td-unit"><div class="unit-cell">${cupCell}</div></td>
+      </tr>`;
+    });
+  });
+
+  document.getElementById('table-wrap').innerHTML=`
+    <table class="ing-table">
+      <thead><tr>
+        <th style="width:38%">Ingrediente</th>
+        <th class="center" style="width:20%">Gramos</th>
+        <th class="center" style="width:20%">Mililitros</th>
+        <th class="center" style="width:22%">Tazas</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+
+  const isImp=recipe.source==='imported';
+  document.getElementById('totals-bar').innerHTML=`
+    <div class="total-chip${isImp?' imported-chip':''}">
+      <span class="t-label">Peso sólidos</span>
+      <span class="t-val">${totalG>=1000?(totalG/1000).toFixed(2):Math.round(totalG)}</span>
+      <span class="t-unit">${totalG>=1000?'kg':'g'}</span>
+    </div>
+    <div class="total-chip${isImp?' imported-chip':''}">
+      <span class="t-label">Volumen líquidos</span>
+      <span class="t-val">${totalML>=1000?(totalML/1000).toFixed(2):Math.round(totalML)}</span>
+      <span class="t-unit">${totalML>=1000?'L':'ml'}</span>
+    </div>
+    <div class="total-chip${isImp?' imported-chip':''}">
+      <span class="t-label">Porciones</span>
+      <span class="t-val">${portions}</span>
+      <span class="t-unit">× base (${recipe.basePortions} porc.)</span>
+    </div>`;
+}
+
+function switchRecipe(i){currentIdx=i;document.getElementById('recipe-select').value=i;render();}
+function onRecipeChange(){currentIdx=parseInt(document.getElementById('recipe-select').value);render();}
+
+/* ═══════════════════════════════════════════════════════════════════
+   COPY LIST
+═══════════════════════════════════════════════════════════════════ */
+function copyList(){
+  const portions=getPortions();
+  const recipe=getRecipe();
+  const scale=portions/recipe.basePortions;
+  let text=`🍽️ ${recipe.name} · ${portions} porción${portions>1?'es':''}\n${'─'.repeat(42)}\n`;
+  recipe.ingredients.forEach(ing=>{
+    const sq=ing.qty*scale;
+    const {grams,ml,cups}=convert(ing,sq);
+    const parts=[];
+    if(grams!==null) parts.push(fmtG(grams));
+    if(ml!==null) parts.push(fmtML(ml));
+    if(cups!==null) parts.push(fmtCup(cups));
+    text+=`• ${ing.name}${parts.length?' ('+parts.join(' / ')+')\n':'\n'}`;
+  });
+  text+=`${'─'.repeat(42)}\nFood Passport · Calculadora de Porciones`;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=document.getElementById('btn-copy');
+    btn.textContent='✓ Copiado';btn.classList.add('copied');
+    toast('Lista copiada al portapapeles','success');
+    setTimeout(()=>{btn.textContent='Copiar lista ↗';btn.classList.remove('copied');},2500);
+  }).catch(()=>toast('Error al copiar','error'));
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   UPLOAD MODAL
+═══════════════════════════════════════════════════════════════════ */
+function openUploadModal(){
+  document.getElementById('upload-modal').classList.remove('hidden');
+  document.getElementById('parse-preview-modal').innerHTML='';
+  document.getElementById('btn-confirm-import').style.display='none';
+  document.getElementById('file-input').value='';
+  pendingImport=[];
+}
+function closeUploadModal(){document.getElementById('upload-modal').classList.add('hidden');}
+function handleModalBgClick(e){if(e.target===document.getElementById('upload-modal'))closeUploadModal();}
+
+function onDragOver(e){e.preventDefault();document.getElementById('upload-zone').classList.add('drag-over');}
+function onDragLeave(){document.getElementById('upload-zone').classList.remove('drag-over');}
+function onDrop(e){
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('drag-over');
+  const file=e.dataTransfer.files[0];
+  if(file) processFile(file);
+}
+function onFileChange(e){const file=e.target.files[0];if(file)processFile(file);}
+
+function processFile(file){
+  if(!file.name.endsWith('.txt')&&file.type!=='text/plain'){
+    toast('Solo se aceptan archivos .txt','error');return;
+  }
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const text=e.target.result;
+    const parsed=parseTxtRecipes(text);
+    pendingImport=parsed;
+    showParsePreview(parsed, file.name);
+  };
+  reader.readAsText(file,'UTF-8');
+}
+
+function showParsePreview(recipes, filename){
+  const container=document.getElementById('parse-preview-modal');
+  const confirmBtn=document.getElementById('btn-confirm-import');
+
+  if(!recipes.length){
+    container.innerHTML=`<div style="padding:1rem;background:var(--red-bg);border:1px solid #5a2020;border-radius:var(--radius);color:var(--red);font-size:14px">
+      ⚠ No se detectaron recetas en "<strong>${filename}</strong>". Verifica que el archivo tenga ingredientes con cantidades.</div>`;
+    confirmBtn.style.display='none';
+    return;
+  }
+
+  let html=`<div style="margin-bottom:10px;font-size:13px;color:var(--text2)">
+    Se detectaron <strong style="color:var(--green)">${recipes.length}</strong> receta${recipes.length>1?'s':''} en "<strong style="color:var(--text)">${filename}</strong>"
+  </div>`;
+
+  recipes.forEach((r,ri)=>{
+    const total=r.ingredients.length;
+    const parsed=r.ingredients.filter(i=>i.unit!=='spice'||i.name.length>5).length;
+    html+=`<div class="parsed-recipe-card">
+      <div class="prc-header">
+        <span class="prc-name">${r.name}</span>
+        <div class="prc-meta">
+          <span class="prc-badge green">${total} ingredientes</span>
+          <span class="prc-badge amber">Base: ${r.basePortions} porc.</span>
+        </div>
+      </div>
+      <div class="prc-ings">
+        ${r.ingredients.slice(0,10).map(i=>`<span class="prc-ing-chip">${i.name.length>24?i.name.slice(0,22)+'…':i.name}</span>`).join('')}
+        ${r.ingredients.length>10?`<span class="prc-ing-chip" style="color:var(--text3)">+${r.ingredients.length-10} más</span>`:''}
+      </div>
+    </div>`;
+  });
+
+  container.innerHTML=html;
+  confirmBtn.style.display='block';
+}
+
+function confirmImport(){
+  if(!pendingImport.length) return;
+  // Remove previous imports if re-importing
+  const before=ALL_RECIPES.filter(r=>r.source==='builtin');
+  const existing=ALL_RECIPES.filter(r=>r.source==='imported');
+  // Add new ones
+  ALL_RECIPES=[...before,...existing,...pendingImport];
+  // Jump to first imported
+  currentIdx=before.length+existing.length;
+  closeUploadModal();
+  render();
+  toast(`${pendingImport.length} receta${pendingImport.length>1?'s':''} importada${pendingImport.length>1?'s':''} exitosamente ✦`,'success');
+  pendingImport=[];
+}
+
+/* ── TOAST ── */
+function toast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast show'+(type?' '+type:'');
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.className='toast',3000);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MANAGE RECIPES MODAL
+═══════════════════════════════════════════════════════════════════ */
+function openManageModal(){
+  document.getElementById('manage-modal').classList.remove('hidden');
+  renderManageModal();
+}
+function closeManageModal(){
+  document.getElementById('manage-modal').classList.add('hidden');
+}
+function handleManageBgClick(e){
+  if(e.target===document.getElementById('manage-modal')) closeManageModal();
+}
+
+function renderManageModal(){
+  const body = document.getElementById('manage-body');
+  const builtins = ALL_RECIPES.filter(r=>r.source==='builtin');
+  const imported = ALL_RECIPES.filter(r=>r.source==='imported');
+  const delAllBtn = document.getElementById('btn-delete-all-imported');
+  delAllBtn.style.display = imported.length ? 'block' : 'none';
+
+  let html = '';
+
+  // ── IMPORTED SECTION ──
+  html += `<div class="manage-section">
+    <div class="manage-section-title">Recetas importadas · ${imported.length}</div>`;
+  if(!imported.length){
+    html += `<div class="manage-empty">No hay recetas importadas aún.<br>Usa "↑ Subir recetas" para agregar desde un .txt</div>`;
+  } else {
+    ALL_RECIPES.forEach((r,i)=>{
+      if(r.source!=='imported') return;
+      const isActive = i===currentIdx;
+      html += recipeRow(r, i, isActive);
+    });
+  }
+  html += `</div>`;
+
+  // ── BUILTIN SECTION ──
+  html += `<div class="manage-section">
+    <div class="manage-section-title">Recetas integradas · ${builtins.length}</div>`;
+  ALL_RECIPES.forEach((r,i)=>{
+    if(r.source!=='builtin') return;
+    const isActive = i===currentIdx;
+    html += recipeRow(r, i, isActive);
+  });
+  html += `</div>`;
+
+  body.innerHTML = html;
+}
+
+function recipeRow(r, i, isActive){
+  const badgeClass = r.source==='imported' ? 'imported' : 'builtin';
+  const badgeLabel = r.source==='imported' ? '✦ Importada' : '· Integrada';
+  return `<div class="manage-recipe-row" id="mrow-${i}">
+    <div class="mrr-info">
+      <div class="mrr-name">${r.name}</div>
+      <div class="mrr-meta">
+        <span class="mrr-badge ${badgeClass}">${badgeLabel}</span>
+        ${r.ingredients.length} ingredientes · base ${r.basePortions} porc.
+        ${isActive?'<span class="mrr-active">· activa</span>':''}
+      </div>
+    </div>
+    <button class="btn-del-recipe" id="delbtn-${i}"
+      onclick="askDeleteRecipe(${i})"
+      ${r.source==='builtin'?'title="Las recetas integradas también pueden eliminarse"':''}
+    >Eliminar</button>
+  </div>`;
+}
+
+let pendingDeleteIdx = null;
+
+function askDeleteRecipe(i){
+  // If already in confirm state for this index, execute delete
+  if(pendingDeleteIdx === i){
+    executeDeleteRecipe(i);
+    return;
+  }
+  // Reset any previous confirm state
+  if(pendingDeleteIdx !== null){
+    const prev = document.getElementById(`delbtn-${pendingDeleteIdx}`);
+    if(prev){ prev.textContent='Eliminar'; prev.classList.remove('confirm'); }
+  }
+  pendingDeleteIdx = i;
+  const btn = document.getElementById(`delbtn-${i}`);
+  if(!btn) return;
+  const r = ALL_RECIPES[i];
+  const label = r.source==='builtin' ? '¿Confirmar?' : '¿Seguro?';
+  btn.textContent = label;
+  btn.classList.add('confirm');
+}
+
+function executeDeleteRecipe(i){
+  const r = ALL_RECIPES[i];
+  const name = r.name;
+  ALL_RECIPES.splice(i,1);
+  // Adjust currentIdx
+  if(ALL_RECIPES.length===0){
+    currentIdx=0;
+  } else if(currentIdx>=ALL_RECIPES.length){
+    currentIdx=ALL_RECIPES.length-1;
+  } else if(currentIdx>i){
+    currentIdx--;
+  }
+  pendingDeleteIdx=null;
+  render();
+  renderManageModal();
+  toast(`"${name}" eliminada`,'');
+}
+
+function deleteAllImported(){
+  const count = ALL_RECIPES.filter(r=>r.source==='imported').length;
+  if(!count) return;
+  ALL_RECIPES = ALL_RECIPES.filter(r=>r.source==='builtin');
+  if(!ALL_RECIPES.length) ALL_RECIPES=[];
+  currentIdx = 0;
+  pendingDeleteIdx=null;
+  render();
+  renderManageModal();
+  toast(`${count} receta${count>1?'s':''} importada${count>1?'s':''} eliminada${count>1?'s':''}`,'');
+}
+
+
+</script>
+</body>
+</html>
