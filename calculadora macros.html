@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#000">
+  <title>FOODPASSPORT · MACRO CALC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ═══════════════════════════════════════════════════════════
+       CSS VARIABLES (preserve exactly as original)
+       ═══════════════════════════════════════════════════════════ */
+    :root {
+      --bg: #000;
+      --surface: #0a0a0a;
+      --surface2: #111;
+      --surface3: #1a1a1a;
+      --border: #2a2a2a;
+      --border-hover: #3a3a3a;
+      --gold: #D4A843;
+      --gold-soft: rgba(212, 168, 67, 0.12);
+      --gold-glow: rgba(212, 168, 67, 0.25);
+      --text: #fff;
+      --text2: #aaa;
+      --text3: #666;
+      --red: #FF4444;
+      --red-bg: rgba(255, 68, 68, 0.08);
+      --red-border: rgba(255, 68, 68, 0.3);
+      --green: #4ADE80;
+      --green-bg: rgba(74, 222, 128, 0.1);
+      --blue: #60A5FA;
+      --purple: #A78BFA;
+      --radius: 0;
+      --ff-body: 'Inter', system-ui, sans-serif;
+      --ff-mono: 'JetBrains Mono', ui-monospace;
+      /* 4pt spacing system */
+      --sp-1: 4px;
+      --sp-2: 8px;
+      --sp-3: 12px;
+      --sp-4: 16px;
+      --sp-5: 24px;
+      --sp-6: 32px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       MOBILE-FIRST BASE STYLES (default = mobile)
+       ═══════════════════════════════════════════════════════════ */
+
+    /* ── Reset ── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--ff-body);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      line-height: 1.6;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ── Focus Visible ── */
+    *:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    input:focus-visible {
+      outline: none;
+    }
+
+    /* ── Screen Reader Only ── */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border-width: 0;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       HEADER (mobile: 48px, badge hidden)
+       ═══════════════════════════════════════════════════════════ */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 var(--sp-4);
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .logo .logo-line {
+      display: inline-block;
+      width: 2px;
+      height: 20px;
+      background: var(--gold);
+      margin-right: 8px;
+      border-radius: 0;
+    }
+
+    .logo .food {
+      color: #fff;
+    }
+
+    .logo .passport {
+      color: var(--gold);
+    }
+
+    .header-badge {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text3);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      font-family: var(--ff-mono);
+      display: none;
+      /* hidden on mobile */
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       APP CONTAINER (mobile padding)
+       ═══════════════════════════════════════════════════════════ */
+    .app {
+      padding: var(--sp-5) var(--sp-4) var(--sp-6);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       HERO (mobile: compact)
+       ═══════════════════════════════════════════════════════════ */
+    .hero {
+      text-align: center;
+      margin-bottom: var(--sp-6);
+      padding-top: var(--sp-2);
+    }
+
+    .logo-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: var(--sp-2);
+    }
+
+    .logo-hero .logo-line {
+      display: inline-block;
+      width: 2px;
+      height: 28px;
+      background: var(--gold);
+      margin-right: var(--sp-2);
+      border-radius: 0;
+    }
+
+    .logo-hero .food,
+    .logo-hero .passport {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .logo-hero .food {
+      color: #fff;
+    }
+
+    .logo-hero .passport {
+      color: var(--gold);
+    }
+
+    .hero-subtitle {
+      font-family: var(--ff-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: var(--sp-3);
+      opacity: 0.9;
+    }
+
+    .hero-desc {
+      font-size: 13px;
+      color: var(--text2);
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION LABELS
+       ═══════════════════════════════════════════════════════════ */
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: var(--sp-2);
+      text-align: center;
+      font-family: var(--ff-body);
+    }
+
+    /* ADD BAR (mobile: 2 rows) */
+    .add-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-2);
+      align-items: stretch;
+      margin-bottom: var(--sp-3);
+    }
+
+    .add-field {
+      flex: 1 1 100%;
+      min-width: 0;
+    }
+
+    #builder-ingredient-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--sp-3);
+      font-family: var(--ff-mono);
+      font-size: 16px;
+      color: var(--text);
+      outline: none;
+      min-height: 48px;
+    }
+
+    #builder-ingredient-input::placeholder {
+      color: var(--text3);
+    }
+
+    #builder-ingredient-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold), 0 0 0 3px var(--gold-soft);
+    }
+
+    #builder-ingredient-input.invalid {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold), 0 0 0 3px var(--gold-soft);
+    }
+
+    .grams-field {
+      flex: 1 1 80px;
+      min-width: 80px;
+    }
+
+    .grams-field input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--sp-3);
+      font-family: var(--ff-mono);
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+      text-align: center;
+      outline: none;
+      min-height: 48px;
+    }
+
+    .grams-field input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold), 0 0 0 3px var(--gold-soft);
+    }
+
+    .grams-field input::-webkit-outer-spin-button,
+    .grams-field input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      appearance: none;
+      margin: 0;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       CUSTOM DROPDOWN (desktop ingredient autocomplete)
+       ═══════════════════════════════════════════════════════════ */
+    .custom-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 300;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: none;
+      max-height: 280px;
+      overflow-y: auto;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .dropdown-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--sp-3) var(--sp-4);
+      cursor: pointer;
+      transition: background 0.1s;
+      border-left: 2px solid transparent;
+      font-size: 13px;
+    }
+
+    .dropdown-item .dd-name {
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .dropdown-item .dd-cal {
+      font-family: var(--ff-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green);
+      white-space: nowrap;
+      margin-left: var(--sp-3);
+      flex-shrink: 0;
+    }
+
+    .dropdown-item:hover {
+      background: var(--surface2);
+    }
+
+    .dropdown-item.highlighted {
+      border-left-color: var(--gold);
+      background: var(--surface2);
+    }
+
+    /* Custom scrollbar for dropdown */
+    .custom-dropdown::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .custom-dropdown::-webkit-scrollbar-track {
+      background: var(--surface2);
+    }
+
+    .custom-dropdown::-webkit-scrollbar-thumb {
+      background: var(--border);
+    }
+
+    .custom-dropdown::-webkit-scrollbar-thumb:hover {
+      background: var(--border-hover);
+    }
+
+    /* Dropdown visible on desktop only */
+    @media (min-width: 768px) {
+      .custom-dropdown.open {
+        display: block;
+      }
+
+      .ingredient-field {
+        position: relative;
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       BUTTONS (mobile: full width, 48px min-height)
+       ═══════════════════════════════════════════════════════════ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-2);
+      font-family: var(--ff-body);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-radius: var(--radius);
+      padding: var(--sp-3) var(--sp-4);
+      min-height: 48px;
+      width: 100%;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      flex-shrink: 0;
+      white-space: nowrap;
+      background: var(--gold);
+      border: 1px solid var(--gold);
+      color: #000;
+      padding: 12px var(--sp-3);
+      min-height: 44px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .btn-primary:hover {
+      background: #e0b84e;
+      border-color: #e0b84e;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text2);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--text2);
+      color: var(--text);
+    }
+
+    .btn-save {
+      background: transparent;
+      border: 1px solid var(--green);
+      color: var(--green);
+    }
+
+    .btn-save:hover {
+      background: var(--green);
+      color: #000;
+    }
+
+    .btn-quick-add {
+      background: transparent;
+      border: 1px solid var(--blue);
+      color: var(--blue);
+    }
+
+    .btn-quick-add:hover {
+      background: var(--blue);
+      color: #000;
+    }
+
+    .btn-remove {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text3);
+      border-radius: var(--radius);
+      padding: var(--sp-2);
+      cursor: pointer;
+      font-size: 20px;
+      line-height: 1;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      min-height: 36px;
+    }
+
+    .btn-remove:hover {
+      border-color: var(--red-border);
+      color: var(--red);
+      background: var(--red-bg);
+    }
+
+    .btn-remove:active {
+      transform: scale(0.95);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       ERROR BOX
+       ═══════════════════════════════════════════════════════════ */
+    .error-box {
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      border-radius: var(--radius);
+      padding: var(--sp-3) var(--sp-3);
+      margin-bottom: var(--sp-3);
+      display: none;
+    }
+
+    .error-box .err-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--red);
+      font-family: var(--ff-mono);
+      margin-right: var(--sp-2);
+    }
+
+    .error-box .err-msg {
+      font-size: 13px;
+      color: var(--red);
+      font-family: var(--ff-mono);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       INGREDIENT LIST (mobile: simplified, macros hidden)
+       ═══════════════════════════════════════════════════════════ */
+    .ing-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: var(--sp-5);
+    }
+
+    .ing-empty {
+      text-align: center;
+      padding: var(--sp-6) var(--sp-4);
+      color: var(--text3);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .ing-row {
+      display: grid;
+      grid-template-columns: 1fr auto 40px;
+      gap: var(--sp-2);
+      align-items: center;
+      padding: var(--sp-3) var(--sp-3);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      transition: background 0.15s;
+    }
+
+    .ing-row:last-child {
+      border-bottom: none;
+    }
+
+    .ing-row:hover {
+      background: var(--surface2);
+    }
+
+    .ing-row .name {
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.3;
+    }
+
+    .ing-row .grams {
+      font-size: 12px;
+      font-weight: 500;
+      padding: var(--sp-1) var(--sp-2);
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      color: var(--text2);
+      text-align: center;
+      font-family: var(--ff-mono);
+      min-width: 44px;
+    }
+
+    .ing-row .macro {
+      text-align: center;
+      font-weight: 600;
+      font-family: var(--ff-mono);
+      font-size: 12px;
+    }
+
+    .ing-row .macro.pro {
+      color: var(--blue);
+    }
+
+    .ing-row .macro.car {
+      color: var(--gold);
+    }
+
+    .ing-row .macro.gra {
+      color: var(--purple);
+    }
+
+    .ing-row .macro.cal {
+      color: var(--green);
+    }
+
+    /* Hide macro columns on mobile */
+    .ing-row .macro.pro,
+    .ing-row .macro.car,
+    .ing-row .macro.gra,
+    .ing-row .macro.cal {
+      display: none;
+    }
+
+    .ing-row .unknown {
+      font-size: 10px;
+      color: var(--gold);
+      font-style: italic;
+      font-weight: 400;
+      font-family: var(--ff-body);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       MACRO SUMMARY (mobile: compact)
+       ═══════════════════════════════════════════════════════════ */
+    .macro-summary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--sp-4) var(--sp-3);
+      margin-bottom: var(--sp-5);
+    }
+
+    .macro-summary>.section-label {
+      margin-bottom: var(--sp-3);
+    }
+
+    .macro-bar-wrap {
+      height: 32px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: var(--sp-3);
+    }
+
+    .macro-bar {
+      height: 100%;
+      display: flex;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .macro-segment {
+      height: 100%;
+      transition: width 0.3s ease;
+      min-width: 2px;
+    }
+
+    .macro-segment.pro {
+      background: var(--blue);
+    }
+
+    .macro-segment.car {
+      background: var(--gold);
+    }
+
+    .macro-segment.gra {
+      background: var(--purple);
+    }
+
+    .macro-legend {
+      display: flex;
+      gap: var(--sp-2);
+      overflow-x: auto;
+      padding-bottom: var(--sp-1);
+      margin-bottom: var(--sp-3);
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .macro-legend::-webkit-scrollbar {
+      display: none;
+    }
+
+    .macro-legend-item {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-1);
+      font-size: 10px;
+      color: var(--text2);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-family: var(--ff-mono);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .macro-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .macro-dot.pro {
+      background: var(--blue);
+    }
+
+    .macro-dot.car {
+      background: var(--gold);
+    }
+
+    .macro-dot.gra {
+      background: var(--purple);
+    }
+
+    .macro-dot.cal {
+      background: var(--green);
+    }
+
+    .macro-totals {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--sp-2);
+    }
+
+    .macro-total {
+      text-align: center;
+      padding: var(--sp-3) var(--sp-1);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.15s;
+    }
+
+    .macro-total:hover {
+      border-color: var(--border-hover);
+    }
+
+    .macro-total .val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      font-family: var(--ff-mono);
+      line-height: 1.2;
+    }
+
+    .macro-total .lbl {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: var(--sp-1);
+      font-family: var(--ff-mono);
+    }
+
+    .macro-total .lbl.pro {
+      color: var(--blue);
+    }
+
+    .macro-total .lbl.car {
+      color: var(--gold);
+    }
+
+    .macro-total .lbl.gra {
+      color: var(--purple);
+    }
+
+    .macro-total .lbl.cal {
+      color: var(--green);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       STICKY ACTION BAR (mobile)
+       ═══════════════════════════════════════════════════════════ */
+    .sticky-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 150;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 1rem;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      display: none;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .sticky-bar.visible {
+      display: flex;
+    }
+
+    .sticky-bar .sticky-totals {
+      display: flex;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sticky-bar .sticky-total {
+      text-align: center;
+      flex: 1;
+    }
+
+    .sticky-bar .sticky-total .val {
+      font-size: 14px;
+      font-weight: 700;
+      font-family: var(--ff-mono);
+      color: var(--text);
+    }
+
+    .sticky-bar .sticky-total .lbl {
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-family: var(--ff-mono);
+      color: var(--text3);
+    }
+
+    .sticky-bar .btn {
+      width: auto;
+      min-width: 100px;
+      padding: 10px 16px;
+      min-height: 40px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SAVED RECIPES (mobile: stacked cards)
+       ═══════════════════════════════════════════════════════════ */
+    .saved-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--sp-4) var(--sp-3);
+      margin-bottom: var(--sp-5);
+    }
+
+    .saved-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+      margin-bottom: var(--sp-3);
+    }
+
+    .saved-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text3);
+      font-family: var(--ff-mono);
+    }
+
+    .recipe-filters {
+      display: flex;
+      gap: var(--sp-1);
+      margin-bottom: var(--sp-3);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .recipe-filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .recipe-chip {
+      flex-shrink: 0;
+      padding: var(--sp-2) var(--sp-2);
+      font-size: 10px;
+      font-weight: 600;
+      font-family: var(--ff-mono);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text3);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+    }
+
+    .recipe-chip:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .recipe-chip.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .recipe-chip:active {
+      transform: scale(0.98);
+    }
+
+    .recipe-sort {
+      font-size: 10px;
+      font-family: var(--ff-mono);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text3);
+      padding: var(--sp-1) var(--sp-2);
+      border-radius: var(--radius);
+      cursor: pointer;
+      outline: none;
+      min-height: 32px;
+    }
+
+    .recipe-sort:focus-visible {
+      outline: 2px solid var(--gold);
+    }
+
+    .saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-2);
+      margin-bottom: var(--sp-3);
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .saved-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-2);
+      padding: var(--sp-3);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.15s;
+    }
+
+    .saved-card:hover {
+      border-color: var(--gold);
+    }
+
+    .saved-card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--sp-2);
+    }
+
+    .saved-card .meal-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+      line-height: 1;
+      margin-top: 1px;
+    }
+
+    .saved-card .info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .saved-card .info .name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.3;
+    }
+
+    .saved-card .info .meta {
+      font-size: 10px;
+      color: var(--text3);
+      margin-top: var(--sp-1);
+      font-family: var(--ff-mono);
+      line-height: 1.4;
+    }
+
+    .saved-card-macros {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--sp-1);
+    }
+
+    .saved-card-macro {
+      text-align: center;
+      padding: var(--sp-2) var(--sp-1);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .saved-card-macro .val {
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--ff-mono);
+      line-height: 1.2;
+    }
+
+    .saved-card-macro .lbl {
+      font-size: 8px;
+      font-family: var(--ff-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+    }
+
+    .saved-card-macro.pro .val {
+      color: var(--blue);
+    }
+
+    .saved-card-macro.pro .lbl {
+      color: var(--blue);
+    }
+
+    .saved-card-macro.car .val {
+      color: var(--gold);
+    }
+
+    .saved-card-macro.car .lbl {
+      color: var(--gold);
+    }
+
+    .saved-card-macro.gra .val {
+      color: var(--purple);
+    }
+
+    .saved-card-macro.gra .lbl {
+      color: var(--purple);
+    }
+
+    .saved-card-macro.cal .val {
+      color: var(--green);
+    }
+
+    .saved-card-macro.cal .lbl {
+      color: var(--green);
+    }
+
+    .saved-card-actions {
+      display: flex;
+      gap: var(--sp-1);
+    }
+
+    .saved-card-actions button {
+      flex: 1;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text2);
+      border-radius: var(--radius);
+      padding: var(--sp-2);
+      font-family: var(--ff-body);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .saved-card-actions button:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .saved-card-actions button:active {
+      transform: scale(0.98);
+    }
+
+    .saved-card-actions .btn-del {
+      flex: 0 0 36px;
+      border-color: transparent;
+      color: var(--text3);
+      font-size: 16px;
+    }
+
+    .saved-card-actions .btn-del:hover {
+      border-color: var(--red-border);
+      color: var(--red);
+      background: var(--red-bg);
+    }
+
+    .saved-card .use-count {
+      font-size: 10px;
+      color: var(--text3);
+      font-family: var(--ff-mono);
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .saved-empty {
+      text-align: center;
+      padding: var(--sp-5) var(--sp-3);
+      color: var(--text3);
+      font-size: 13px;
+      font-style: italic;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SAVE BAR (mobile: stacked)
+       ═══════════════════════════════════════════════════════════ */
+    .save-bar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-2);
+      padding-top: var(--sp-3);
+      border-top: 1px solid var(--border);
+    }
+
+    .save-bar input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--sp-3);
+      font-family: var(--ff-body);
+      font-size: 16px;
+      /* prevents iOS zoom */
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .save-bar input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold), 0 0 0 3px var(--gold-soft);
+    }
+
+    .save-options {
+      display: flex;
+      gap: var(--sp-2);
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .meal-selector {
+      display: flex;
+      gap: var(--sp-1);
+      flex-wrap: wrap;
+    }
+
+    .meal-chip {
+      padding: var(--sp-2) var(--sp-2);
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--ff-body);
+      color: var(--text3);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.15s;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      gap: var(--sp-1);
+    }
+
+    .meal-chip:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .meal-chip.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .meal-chip:active {
+      transform: scale(0.98);
+    }
+
+    .servings-input {
+      width: 56px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--sp-2);
+      font-family: var(--ff-mono);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .servings-input:focus {
+      border-color: var(--gold);
+    }
+
+    .servings-input::-webkit-outer-spin-button,
+    .servings-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      appearance: none;
+      margin: 0;
+    }
+
+    .servings-label {
+      font-size: 10px;
+      color: var(--text3);
+      font-family: var(--ff-mono);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .btn-save {
+      width: 100%;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       FOOTNOTE (exact text preserved)
+       ═══════════════════════════════════════════════════════════ */
+    .footnote {
+      margin-top: var(--sp-6);
+      padding: var(--sp-3);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      border-left: 3px solid var(--gold);
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 1.7;
+    }
+
+    .footnote strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       FOOTER (exact text preserved)
+       ═══════════════════════════════════════════════════════════ */
+    .footer {
+      margin-top: var(--sp-6);
+      padding-top: var(--sp-4);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+      gap: var(--sp-2);
+    }
+
+    .footer span {
+      font-size: 10px;
+      color: var(--text3);
+      font-family: var(--ff-mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .btn-top {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text3);
+      border-radius: 0;
+      width: 40px;
+      height: 40px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--ff-mono);
+      margin: 0 auto;
+    }
+
+    .btn-top:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .btn-top:active {
+      transform: scale(0.95);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       TOAST (mobile: full width bottom)
+       ═══════════════════════════════════════════════════════════ */
+    .toast {
+      position: fixed;
+      bottom: var(--sp-4);
+      left: var(--sp-4);
+      right: var(--sp-4);
+      z-index: 999;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--sp-3) var(--sp-4);
+      font-size: 13px;
+      color: var(--text);
+      font-family: var(--ff-mono);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      transform: translateY(12px);
+      opacity: 0;
+      transition: all 0.25s;
+      pointer-events: none;
+      max-width: none;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast.success {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       STICKY ACTION BAR (mobile)
+       ═══════════════════════════════════════════════════════════ */
+    .sticky-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 150;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: var(--sp-2) var(--sp-3);
+      padding-bottom: calc(var(--sp-2) + env(safe-area-inset-bottom, 0px));
+      display: none;
+      gap: var(--sp-2);
+      align-items: center;
+    }
+
+    .sticky-bar.visible {
+      display: flex;
+    }
+
+    .sticky-bar .sticky-totals {
+      display: flex;
+      gap: var(--sp-3);
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sticky-bar .sticky-total {
+      text-align: center;
+      flex: 1;
+    }
+
+    .sticky-bar .sticky-total .val {
+      font-size: 14px;
+      font-weight: 700;
+      font-family: var(--ff-mono);
+      color: var(--text);
+    }
+
+    .sticky-bar .sticky-total .lbl {
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-family: var(--ff-mono);
+      color: var(--text3);
+    }
+
+    .sticky-bar .btn {
+      width: auto;
+      min-width: 100px;
+      padding: var(--sp-2) var(--sp-3);
+      min-height: 40px;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       ANIMATIONS
+       ═══════════════════════════════════════════════════════════ */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .builder-section {
+      animation: fadeUp 0.3s ease;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       REDUCED MOTION
+       ═══════════════════════════════════════════════════════════ */
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       DARK SCROLLBAR
+       ═══════════════════════════════════════════════════════════ */
+    .macro-legend::-webkit-scrollbar,
+    .recipe-filters::-webkit-scrollbar,
+    .saved-list::-webkit-scrollbar {
+      height: 0;
+      width: 0;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       TABLET (min-width: 768px)
+       ═══════════════════════════════════════════════════════════ */
+    @media (min-width: 768px) {
+      .app {
+        padding: var(--sp-6) var(--sp-5) var(--sp-6);
+      }
+
+      /* Full hero with larger logo */
+      .hero {
+        margin-bottom: var(--sp-6);
+      }
+
+      .logo-hero .logo-line {
+        width: 3px;
+        height: 40px;
+        margin-right: var(--sp-3);
+      }
+
+      .logo-hero .food,
+      .logo-hero .passport {
+        font-size: 40px;
+      }
+
+      .hero-subtitle {
+        font-size: 12px;
+        margin-bottom: var(--sp-5);
+      }
+
+      .hero-desc {
+        font-size: 15px;
+        line-height: 1.7;
+      }
+
+      /* Desktop: single row layout */
+      .add-bar {
+        flex-wrap: nowrap;
+        gap: var(--sp-3);
+      }
+
+      .add-field {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .ingredient-field {
+        flex: 2 1 300px;
+      }
+
+      .grams-field {
+        flex: 0 0 96px;
+      }
+
+      .add-field input {
+        font-size: 15px;
+        padding: var(--sp-3) var(--sp-4);
+      }
+
+      .btn {
+        width: auto;
+        min-height: 48px;
+      }
+
+      .btn-primary {
+        padding: var(--sp-3) var(--sp-5);
+        flex-shrink: 0;
+      }
+
+      /* Full ingredient row with all macros visible */
+      .ing-row {
+        grid-template-columns: 1fr 80px 60px 60px 60px 60px 40px;
+        font-size: 13px;
+        padding: var(--sp-3) var(--sp-4);
+      }
+
+      .ing-row .grams {
+        display: block;
+        background: transparent;
+        border: none;
+        padding: 0;
+        min-width: auto;
+      }
+
+      .ing-row .macro.pro,
+      .ing-row .macro.car,
+      .ing-row .macro.gra,
+      .ing-row .macro.cal {
+        display: block;
+      }
+
+      /* Two-column macro totals */
+      .macro-totals {
+        gap: var(--sp-3);
+      }
+
+      .macro-total .val {
+        font-size: 22px;
+      }
+
+      /* Saved cards two-column macro display */
+      .saved-card {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      .saved-card-macros {
+        width: 200px;
+        flex-shrink: 0;
+      }
+
+      .saved-card-actions {
+        flex-direction: row;
+        width: auto;
+      }
+
+      .save-bar {
+        flex-direction: row;
+      }
+
+      .save-bar input {
+        font-size: 14px;
+        padding: var(--sp-3);
+      }
+
+      .btn-save {
+        width: auto;
+      }
+
+      .footer {
+        flex-direction: column;
+        text-align: center;
+        justify-content: center;
+        align-items: center;
+        gap: var(--sp-2);
+      }
+
+      .btn-top {
+        margin: 0 auto;
+      }
+
+      .toast {
+        left: auto;
+        right: var(--sp-6);
+        bottom: var(--sp-6);
+        max-width: 320px;
+        text-align: left;
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       DESKTOP (min-width: 1024px)
+       ═══════════════════════════════════════════════════════════ */
+    @media (min-width: 1024px) {
+      .header {
+        padding: 0 var(--sp-6);
+        height: 56px;
+      }
+
+      .logo {
+        font-size: 20px;
+      }
+
+      .logo .logo-line {
+        width: 3px;
+        height: 28px;
+        margin-right: var(--sp-2);
+      }
+
+      .header-badge {
+        display: block;
+      }
+
+      .app {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: var(--sp-6) var(--sp-5) var(--sp-6);
+      }
+
+      /* Full hero with large logo */
+      .hero {
+        margin-bottom: var(--sp-6);
+      }
+
+      .logo-hero .logo-line {
+        width: 3px;
+        height: 40px;
+        margin-right: var(--sp-3);
+      }
+
+      .logo-hero .food,
+      .logo-hero .passport {
+        font-size: 40px;
+      }
+
+      .hero-subtitle {
+        font-size: 12px;
+        margin-bottom: var(--sp-5);
+      }
+
+      .hero-desc {
+        font-size: 15px;
+        line-height: 1.7;
+      }
+
+      .section-label {
+        font-size: 11px;
+        margin-bottom: var(--sp-3);
+      }
+
+      .input-bar {
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .macro-summary {
+        padding: var(--sp-5) var(--sp-4);
+      }
+
+      .macro-bar-wrap {
+        height: 36px;
+      }
+
+      .macro-legend {
+        gap: var(--sp-4);
+        justify-content: center;
+      }
+
+      .macro-legend-item {
+        font-size: 11px;
+      }
+
+      .macro-totals {
+        gap: var(--sp-3);
+      }
+
+      .macro-total .val {
+        font-size: 28px;
+      }
+
+      .macro-total .lbl {
+        font-size: 10px;
+      }
+
+      .saved-section {
+        padding: var(--sp-5) var(--sp-4);
+      }
+
+      .saved-title {
+        font-size: 10px;
+        margin-bottom: var(--sp-3);
+      }
+
+      .saved-card-actions button {
+        padding: var(--sp-2) var(--sp-3);
+        font-size: 11px;
+        min-height: auto;
+      }
+
+      .footnote {
+        padding: var(--sp-3) var(--sp-4);
+        font-size: 13px;
+      }
+
+      .footer span {
+        font-size: 11px;
+      }
+
+      .btn-top {
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ═══════════════════════════════════════════════════════
+       HEADER
+       ═══════════════════════════════════════════════════════ -->
+  <header class="header">
+    <div class="logo">
+      <span class="logo-line"></span>
+      <span class="food">FOOD</span><span class="passport">PASSPORT</span>
+    </div>
+    <span class="header-badge">Calculadora de porciones</span>
+  </header>
+
+  <main class="app">
+    <!-- ═══════════════════════════════════════════════════════
+         HERO
+         ═══════════════════════════════════════════════════════ -->
+    <section class="hero" aria-label="Introducción">
+      <div class="logo-hero">
+        <span class="logo-line"></span>
+        <span class="food">FOOD</span><span class="passport">PASSPORT</span>
+      </div>
+      <div class="hero-subtitle">Calculador inteligente de macros</div>
+      <p class="hero-desc">Agrega ingredientes por nombre y peso en gramos para calcular proteínas, carbohidratos,
+        grasas y calorías al instante.</p>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════
+         BUILDER SECTION
+         ═══════════════════════════════════════════════════════ -->
+    <section id="builder-section" class="builder-section" aria-label="Constructor de recetas">
+      <div class="section-label">Ingredientes</div>
+
+      <!-- INGREDIENTE + GRAMOS + AGREGAR -->
+      <div class="add-bar">
+        <div class="add-field ingredient-field">
+          <input type="text" id="builder-ingredient-input" placeholder="Ingrediente..." autocomplete="off"
+            list="ingredient-datalist">
+          <datalist id="ingredient-datalist"></datalist>
+          <!-- Custom dropdown (desktop only) -->
+          <div class="custom-dropdown" id="custom-dropdown" role="listbox" aria-label="Sugerencias de ingredientes">
+            <div class="dropdown-list" id="dropdown-list"></div>
+          </div>
+        </div>
+        <div class="add-field grams-field">
+          <input type="number" id="builder-grams-input" placeholder="g" min="0" step="1" value="100">
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-add-ingredient" onclick="Builder.addIngredient()">+
+          Agregar</button>
+      </div>
+
+      <!-- ERROR BOX -->
+      <div class="error-box" id="error-box" role="alert" aria-live="assertive">
+        <span class="err-label">Error</span><span class="err-msg" id="error-msg"></span>
+      </div>
+
+      <!-- INGREDIENT LIST -->
+      <div id="builder-ingredients-list" class="ing-list" aria-live="polite">
+        <div class="ing-empty">Agregá tu primer ingrediente para comenzar</div>
+      </div>
+
+      <!-- MACRO SUMMARY -->
+      <section id="builder-macro-summary" class="macro-summary" aria-live="polite"
+        aria-labelledby="macro-summary-label">
+        <div class="section-label" id="macro-summary-label">Resumen nutricional</div>
+        <div class="macro-bar-wrap">
+          <div class="macro-bar" id="builder-macro-bar">
+            <div class="macro-segment pro" id="macro-segment-pro"></div>
+            <div class="macro-segment car" id="macro-segment-car"></div>
+            <div class="macro-segment gra" id="macro-segment-gra"></div>
+          </div>
+        </div>
+        <div class="macro-legend" role="list" aria-label="Leyenda de macronutrientes">
+          <div class="macro-legend-item" role="listitem"><span class="macro-dot pro"></span>Proteínas</div>
+          <div class="macro-legend-item" role="listitem"><span class="macro-dot car"></span>Carbohidratos</div>
+          <div class="macro-legend-item" role="listitem"><span class="macro-dot gra"></span>Grasas</div>
+          <div class="macro-legend-item" role="listitem"><span class="macro-dot cal"></span>Calorías</div>
+        </div>
+        <div class="macro-totals" id="builder-macro-totals"></div>
+      </section>
+
+      <!-- SAVED RECIPES -->
+      <section class="saved-section" aria-label="Recetas guardadas">
+        <div class="saved-header">
+          <div class="saved-title">Mis Recetas</div>
+          <select class="recipe-sort" id="recipe-sort" aria-label="Ordenar recetas">
+            <option value="recent">Más reciente</option>
+            <option value="used">Más usada</option>
+            <option value="alpha">Alfabética</option>
+          </select>
+        </div>
+
+        <!-- Recipe meal type filter -->
+        <div class="recipe-filters" id="recipe-filters" role="group" aria-label="Filtrar recetas por tipo de comida">
+          <button class="recipe-chip active" data-meal="all" aria-pressed="true">Todas</button>
+          <button class="recipe-chip" data-meal="desayuno" aria-pressed="false">🌅 Desayuno</button>
+          <button class="recipe-chip" data-meal="almuerzo" aria-pressed="false">☀️ Almuerzo</button>
+          <button class="recipe-chip" data-meal="cena" aria-pressed="false">🌙 Cena</button>
+          <button class="recipe-chip" data-meal="snack" aria-pressed="false">🍿 Snack</button>
+        </div>
+
+        <div id="builder-saved-list" class="saved-list" aria-live="polite"></div>
+
+        <!-- SAVE BAR -->
+        <div class="save-bar">
+          <input type="text" id="builder-save-name" placeholder="Nombre de la receta..." maxlength="50"
+            aria-label="Nombre de la receta">
+          <div class="save-options">
+            <span class="servings-label">Porciones:</span>
+            <input type="number" class="servings-input" id="builder-save-servings" min="1" value="1"
+              aria-label="Número de porciones">
+            <div class="meal-selector" role="group" aria-label="Tipo de comida">
+              <button type="button" class="meal-chip active" data-meal="almuerzo" aria-pressed="true">☀️
+                Almuerzo</button>
+              <button type="button" class="meal-chip" data-meal="desayuno" aria-pressed="false">🌅 Desayuno</button>
+              <button type="button" class="meal-chip" data-meal="cena" aria-pressed="false">🌙 Cena</button>
+              <button type="button" class="meal-chip" data-meal="snack" aria-pressed="false">🍿 Snack</button>
+            </div>
+          </div>
+          <button type="button" class="btn btn-save" onclick="Builder.saveRecipe()">Guardar Receta</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════
+         FOOTNOTE (exact text preserved)
+         ═══════════════════════════════════════════════════════ -->
+    <div class="footnote">
+      <strong>Aviso nutricional:</strong>
+      Los macronutrientes se estiman con base en valores estándar por cada 100g de producto en crudo.
+      Los valores pueden variar dependiendo de la marca específica, corte de la carne, madurez del vegetal y métodos de
+      cocción.
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         FOOTER (exact text preserved)
+         ═══════════════════════════════════════════════════════ -->
+    <footer class="footer">
+      <span>Desarrollado por vhrod.dev · Food Passport Culinary Tools</span>
+      <button type="button" class="btn-top" onclick="window.scrollTo({top:0,behavior:'smooth'})"
+        aria-label="Volver arriba">↑</button>
+    </footer>
+  </main>
+
+  <!-- STICKY ACTION BAR -->
+  <div class="sticky-bar" id="sticky-bar" aria-live="polite">
+    <div class="sticky-totals">
+      <div class="sticky-total">
+        <div class="val" id="sticky-cal">0</div>
+        <div class="lbl">kcal</div>
+      </div>
+      <div class="sticky-total">
+        <div class="val" id="sticky-pro">0g</div>
+        <div class="lbl">Pro</div>
+      </div>
+      <div class="sticky-total">
+        <div class="val" id="sticky-car">0g</div>
+        <div class="lbl">Carb</div>
+      </div>
+      <div class="sticky-total">
+        <div class="val" id="sticky-gra">0g</div>
+        <div class="lbl">Gra</div>
+      </div>
+    </div>
+    <button type="button" class="btn btn-save" onclick="Builder.saveRecipe()"
+      aria-label="Guardar receta">Guardar</button>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ═══════════════════════════════════════════════════════════
+       MACROS DATABASE (all 90+ ingredients preserved exactly)
+       ═══════════════════════════════════════════════════════════ */
+    const MACROS_DB = {
+      arroz: { cal: 365, pro: 7, car: 80, gra: 1, display: 'Arroz blanco' },
+      'arroz integral': { cal: 362, pro: 7.5, car: 76, gra: 2.7, display: 'Arroz integral' },
+      harina: { cal: 364, pro: 10, car: 76, gra: 1, display: 'Harina de trigo' },
+      'harina de avena': { cal: 389, pro: 14, car: 67, gra: 6, display: 'Harina de avena' },
+      avena: { cal: 389, pro: 16.9, car: 66, gra: 6.9, display: 'Avena en hojuelas' },
+      maizena: { cal: 381, pro: 0.3, car: 91, gra: 0.1, display: 'Maicena' },
+      quinoa: { cal: 368, pro: 14.1, car: 64.2, gra: 6.1, display: 'Quinoa' },
+      pasta: { cal: 371, pro: 13, car: 74, gra: 1.5, display: 'Pasta seca' },
+      pan: { cal: 265, pro: 9, car: 49, gra: 3.2, display: 'Pan blanco' },
+      'pan integral': { cal: 247, pro: 13, car: 41, gra: 3.4, display: 'Pan integral' },
+      azucar: { cal: 387, pro: 0, car: 100, gra: 0, display: 'Azúcar' },
+      miel: { cal: 304, pro: 0.3, car: 82, gra: 0, display: 'Miel' },
+      panela: { cal: 383, pro: 0, car: 98, gra: 0, display: 'Panela' },
+      arvejas: { cal: 81, pro: 5.4, car: 14, gra: 0.4, display: 'Arvejas' },
+      frijoles: { cal: 347, pro: 21, car: 63, gra: 1.2, display: 'Frijoles' },
+      lentejas: { cal: 353, pro: 25.8, car: 60.1, gra: 1.1, display: 'Lentejas' },
+      garbanzos: { cal: 364, pro: 19, car: 61, gra: 6, display: 'Garbanzos' },
+      soya: { cal: 446, pro: 36, car: 30, gra: 20, display: 'Soya' },
+      maiz: { cal: 86, pro: 3.3, car: 19, gra: 1.4, display: 'Maíz tierno' },
+      'tortilla de maiz': { cal: 218, pro: 5.6, car: 44, gra: 2.6, display: 'Tortilla de maíz' },
+      cacao: { cal: 228, pro: 19.6, car: 57.9, gra: 13.7, display: 'Cacao en polvo' },
+      pollo: { cal: 165, pro: 31, car: 0, gra: 3.6, display: 'Pollo pechuga' },
+      'pechuga de pollo': { cal: 165, pro: 31, car: 0, gra: 3.6, display: 'Pechuga de pollo' },
+      'muslo de pollo': { cal: 209, pro: 26, car: 0, gra: 11, display: 'Muslo de pollo' },
+      'carne molida': { cal: 250, pro: 26, car: 0, gra: 15, display: 'Carne molida res' },
+      carne: { cal: 250, pro: 26, car: 0, gra: 15, display: 'Carne de res' },
+      res: { cal: 250, pro: 26, car: 0, gra: 15, display: 'Carne de res' },
+      cerdo: { cal: 242, pro: 27, car: 0, gra: 14, display: 'Carne de cerdo' },
+      'carne de cerdo': { cal: 242, pro: 27, car: 0, gra: 14, display: 'Carne de cerdo' },
+      pescado: { cal: 206, pro: 22, car: 0, gra: 12, display: 'Pescado blanco' },
+      salmon: { cal: 208, pro: 20, car: 0, gra: 13, display: 'Salmón' },
+      atun: { cal: 144, pro: 23, car: 0, gra: 5, display: 'Atún' },
+      camarones: { cal: 99, pro: 24, car: 0.2, gra: 0.3, display: 'Camarones' },
+      huevo: { cal: 155, pro: 13, car: 1.1, gra: 11, display: 'Huevo' },
+      chorizo: { cal: 341, pro: 14, car: 2, gra: 31, display: 'Chorizo' },
+      tocineta: { cal: 541, pro: 37, car: 1.4, gra: 42, display: 'Tocineta' },
+      jamon: { cal: 145, pro: 21, car: 1.6, gra: 5.5, display: 'Jamón' },
+      morcilla: { cal: 379, pro: 11, car: 20, gra: 28, display: 'Morcilla' },
+      chicharron: { cal: 485, pro: 24, car: 0, gra: 43, display: 'Chicharrón' },
+      leche: { cal: 42, pro: 3.4, car: 5, gra: 1, display: 'Leche entera' },
+      queso: { cal: 402, pro: 25, car: 1.3, gra: 33, display: 'Queso amarillo' },
+      'queso fresco': { cal: 264, pro: 18, car: 3, gra: 20, display: 'Queso fresco' },
+      'queso campesino': { cal: 264, pro: 18, car: 3, gra: 20, display: 'Queso campesino' },
+      'queso mozzarella': { cal: 280, pro: 28, car: 3.1, gra: 17, display: 'Queso mozzarella' },
+      mantequilla: { cal: 717, pro: 0.9, car: 0.1, gra: 81, display: 'Mantequilla' },
+      crema: { cal: 345, pro: 2, car: 2.8, gra: 37, display: 'Crema de leche' },
+      yogurt: { cal: 59, pro: 3.5, car: 5, gra: 3.3, display: 'Yogur natural' },
+      agua: { cal: 0, pro: 0, car: 0, gra: 0, display: 'Agua' },
+      caldo: { cal: 5, pro: 0.2, car: 1, gra: 0.1, display: 'Caldo' },
+      jugo: { cal: 54, pro: 0.7, car: 13, gra: 0.2, display: 'Jugo de naranja' },
+      vinagre: { cal: 18, pro: 0, car: 0.9, gra: 0, display: 'Vinagre' },
+      aceite: { cal: 884, pro: 0, car: 0, gra: 100, display: 'Aceite vegetal' },
+      'aceite de oliva': { cal: 884, pro: 0, car: 0, gra: 100, display: 'Aceite de oliva' },
+      cafe: { cal: 2, pro: 0.3, car: 0, gra: 0, display: 'Café negro' },
+      cebolla: { cal: 40, pro: 1.1, car: 9, gra: 0.1, display: 'Cebolla cabezona' },
+      'cebolla larga': { cal: 32, pro: 1.8, car: 7, gra: 0.2, display: 'Cebolla larga' },
+      ajo: { cal: 149, pro: 6.4, car: 33, gra: 0.5, display: 'Ajo' },
+      zanahoria: { cal: 41, pro: 0.9, car: 10, gra: 0.2, display: 'Zanahoria' },
+      pimenton: { cal: 20, pro: 1, car: 4.6, gra: 0.2, display: 'Pimentón' },
+      tomate: { cal: 18, pro: 0.9, car: 3.9, gra: 0.2, display: 'Tomate' },
+      papa: { cal: 77, pro: 2, car: 17, gra: 0.1, display: 'Papa' },
+      brocoli: { cal: 34, pro: 2.8, car: 7, gra: 0.4, display: 'Brócoli' },
+      espinaca: { cal: 23, pro: 2.9, car: 3.6, gra: 0.4, display: 'Espinaca' },
+      lechuga: { cal: 15, pro: 1.4, car: 2.9, gra: 0.2, display: 'Lechuga' },
+      pepino: { cal: 15, pro: 0.7, car: 3.6, gra: 0.1, display: 'Pepino' },
+      calabacin: { cal: 17, pro: 1.2, car: 3.1, gra: 0.3, display: 'Calabacín' },
+      champinones: { cal: 22, pro: 3.1, car: 3.3, gra: 0.3, display: 'Champiñones' },
+      esparragos: { cal: 20, pro: 2.2, car: 3.9, gra: 0.1, display: 'Espárragos' },
+      coliflor: { cal: 25, pro: 1.9, car: 5, gra: 0.3, display: 'Coliflor' },
+      apio: { cal: 14, pro: 0.7, car: 3, gra: 0.2, display: 'Apio' },
+      platano: { cal: 122, pro: 1.3, car: 32, gra: 0.4, display: 'Plátano maduro' },
+      yuca: { cal: 160, pro: 1.4, car: 38, gra: 0.3, display: 'Yuca' },
+      aguacate: { cal: 160, pro: 2, car: 8.5, gra: 14.7, display: 'Aguacate' },
+      banano: { cal: 89, pro: 1.1, car: 23, gra: 0.3, display: 'Banano' },
+      manzana: { cal: 52, pro: 0.3, car: 14, gra: 0.2, display: 'Manzana' },
+      naranja: { cal: 47, pro: 0.9, car: 12, gra: 0.1, display: 'Naranja' },
+      fresa: { cal: 32, pro: 0.7, car: 7.7, gra: 0.3, display: 'Fresa' },
+      mango: { cal: 60, pro: 0.8, car: 15, gra: 0.4, display: 'Mango' },
+      pina: { cal: 50, pro: 0.5, car: 13, gra: 0.1, display: 'Piña' },
+      sandia: { cal: 30, pro: 0.6, car: 8, gra: 0.2, display: 'Sandía' },
+      uvas: { cal: 69, pro: 0.7, car: 18, gra: 0.2, display: 'Uvas' },
+      limon: { cal: 29, pro: 1.1, car: 9, gra: 0.3, display: 'Limón' },
+      almendras: { cal: 579, pro: 21, car: 22, gra: 50, display: 'Almendras' },
+      mani: { cal: 567, pro: 26, car: 16, gra: 49, display: 'Maní' },
+      nueces: { cal: 654, pro: 15, car: 14, gra: 65, display: 'Nueces' },
+      'semillas de girasol': { cal: 584, pro: 21, car: 20, gra: 51, display: 'Semillas de girasol' },
+      chia: { cal: 486, pro: 17, car: 42, gra: 31, display: 'Chía' },
+      sal: { cal: 0, pro: 0, car: 0, gra: 0, display: 'Sal' },
+      pimienta: { cal: 251, pro: 10, car: 64, gra: 3.3, display: 'Pimienta negra' },
+      comino: { cal: 375, pro: 18, car: 44, gra: 22, display: 'Comino' },
+      laurel: { cal: 313, pro: 7.6, car: 75, gra: 8.4, display: 'Laurel' },
+      paprika: { cal: 282, pro: 14, car: 54, gra: 13, display: 'Paprika' },
+      canela: { cal: 247, pro: 4, car: 81, gra: 1.2, display: 'Canela' },
+      oregano: { cal: 265, pro: 9, car: 69, gra: 4.3, display: 'Orégano' },
+      cilantro: { cal: 23, pro: 2.1, car: 3.7, gra: 0.5, display: 'Cilantro' },
+      perejil: { cal: 36, pro: 3, car: 6, gra: 0.8, display: 'Perejil' },
+      jengibre: { cal: 80, pro: 1.8, car: 18, gra: 0.8, display: 'Jengibre' },
+    };
+
+    /* ═══════════════════════════════════════════════════════════
+       MEAL TYPE CONFIG
+       ═══════════════════════════════════════════════════════════ */
+    const MEAL_TYPES = {
+      desayuno: { emoji: '🌅', label: 'Desayuno' },
+      almuerzo: { emoji: '☀️', label: 'Almuerzo' },
+      cena: { emoji: '🌙', label: 'Cena' },
+      snack: { emoji: '🍿', label: 'Snack' }
+    };
+
+    /* ═══════════════════════════════════════════════════════════
+       BUILDER MODULE
+       ═══════════════════════════════════════════════════════════ */
+    const Builder = (() => {
+      // ── State ──
+      let ingredients = [];
+      let selectedMealType = 'almuerzo';
+      let selectedServings = 1;
+      let recipeFilter = 'all';
+      let recipeSort = 'recent';
+
+      // ── Recipes state (new structure) ──
+      let recipes = [];
+
+      // ── DOM refs ──
+      const $ = (sel) => document.querySelector(sel);
+      const $$ = (sel) => document.querySelectorAll(sel);
+
+      // ── Init ──
+      function init() {
+        loadRecipes();
+        initDatalist();
+        initCustomDropdown();
+        initRecipeFilters();
+        initRecipeSort();
+        initSaveOptions();
+        initKeyboardShortcuts();
+        render();
+        renderRecipes();
+      }
+
+      /* ── Datalist ── */
+      function initDatalist() {
+        const dl = $('#ingredient-datalist');
+        if (!dl) return;
+        const fragment = document.createDocumentFragment();
+        Object.keys(MACROS_DB).forEach(key => {
+          const entry = MACROS_DB[key];
+          const opt = document.createElement('option');
+          opt.value = entry.display || key;
+          opt.dataset.key = key;
+          fragment.appendChild(opt);
+        });
+        dl.appendChild(fragment);
+      }
+
+      /* ── Custom Dropdown (desktop only) ── */
+      let dropdownOpen = false;
+      let highlightedIndex = -1;
+      let filteredItems = [];
+
+      function getDropdownElements() {
+        return {
+          input: $('#builder-ingredient-input'),
+          dropdown: $('#custom-dropdown'),
+          list: $('#dropdown-list'),
+        };
+      }
+
+      function normalizeStr(str) {
+        return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      }
+
+      function filterIngredients(query) {
+        if (!query) return [];
+        const q = normalizeStr(query);
+        const results = [];
+        for (const [key, entry] of Object.entries(MACROS_DB)) {
+          const display = normalizeStr(entry.display || key);
+          const k = normalizeStr(key);
+          if (display.includes(q) || k.includes(q)) {
+            results.push({ key, display: entry.display || key, cal: entry.cal });
+          }
+          if (results.length >= 10) break;
+        }
+        return results;
+      }
+
+      function openDropdown() {
+        const { dropdown, list } = getDropdownElements();
+        if (!dropdown || !list) return;
+        const input = getDropdownElements().input;
+        const query = input?.value?.trim() || '';
+        filteredItems = filterIngredients(query);
+        renderDropdown(filteredItems);
+        dropdown.classList.add('open');
+        dropdownOpen = true;
+        highlightedIndex = -1;
+      }
+
+      function closeDropdown() {
+        const { dropdown } = getDropdownElements();
+        if (!dropdown) return;
+        dropdown.classList.remove('open');
+        dropdownOpen = false;
+        highlightedIndex = -1;
+        filteredItems = [];
+      }
+
+      function renderDropdown(items) {
+        const { list } = getDropdownElements();
+        if (!list) return;
+        if (!items || items.length === 0) {
+          list.innerHTML = '<div class="dropdown-item"><span class="dd-name" style="color:var(--text3)">Sin resultados</span></div>';
+          return;
+        }
+        const fragment = document.createDocumentFragment();
+        items.forEach((item, idx) => {
+          const el = document.createElement('div');
+          el.className = 'dropdown-item';
+          el.setAttribute('role', 'option');
+          el.setAttribute('aria-selected', 'false');
+          el.dataset.index = idx;
+          el.innerHTML = `<span class="dd-name">${escapeHtml(item.display)}</span><span class="dd-cal">${item.cal} kcal</span>`;
+          el.addEventListener('click', () => {
+            highlightedIndex = idx;
+            selectHighlighted();
+          });
+          fragment.appendChild(el);
+        });
+        list.innerHTML = '';
+        list.appendChild(fragment);
+      }
+
+      function highlightItem(index) {
+        const { list } = getDropdownElements();
+        if (!list) return;
+        const items = list.querySelectorAll('.dropdown-item');
+        items.forEach(el => {
+          el.classList.remove('highlighted');
+          el.setAttribute('aria-selected', 'false');
+        });
+        if (index >= 0 && index < items.length) {
+          items[index].classList.add('highlighted');
+          items[index].setAttribute('aria-selected', 'true');
+          items[index].scrollIntoView({ block: 'nearest' });
+        }
+        highlightedIndex = index;
+      }
+
+      function selectHighlighted() {
+        if (highlightedIndex < 0 || highlightedIndex >= filteredItems.length) return;
+        const { input } = getDropdownElements();
+        const item = filteredItems[highlightedIndex];
+        if (input && item) {
+          input.value = item.display;
+          input.classList.remove('invalid');
+        }
+        closeDropdown();
+        // Focus grams input for quick entry
+        const grams = $('#builder-grams-input');
+        if (grams) grams.focus();
+      }
+
+      function initCustomDropdown() {
+        // Only activate on desktop
+        if (window.innerWidth < 768) return;
+
+        const { input, dropdown } = getDropdownElements();
+        if (!input || !dropdown) return;
+
+        // Open on focus + input
+        input.addEventListener('focus', () => {
+          if (input.value.trim().length > 0) {
+            openDropdown();
+          }
+        });
+
+        input.addEventListener('input', () => {
+          if (input.value.trim().length > 0) {
+            openDropdown();
+          } else {
+            closeDropdown();
+          }
+        });
+
+        // Keyboard navigation
+        input.addEventListener('keydown', (e) => {
+          if (!dropdownOpen) {
+            if (e.key === 'ArrowDown' && input.value.trim().length > 0) {
+              e.preventDefault();
+              openDropdown();
+              if (filteredItems.length > 0) highlightItem(0);
+            }
+            return;
+          }
+
+          switch (e.key) {
+            case 'ArrowDown':
+              e.preventDefault();
+              highlightItem(Math.min(highlightedIndex + 1, filteredItems.length - 1));
+              break;
+            case 'ArrowUp':
+              e.preventDefault();
+              highlightItem(Math.max(highlightedIndex - 1, 0));
+              break;
+            case 'Enter':
+              e.preventDefault();
+              if (highlightedIndex >= 0) {
+                selectHighlighted();
+              }
+              break;
+            case 'Escape':
+              e.preventDefault();
+              closeDropdown();
+              break;
+          }
+        });
+
+        // Click outside closes dropdown
+        document.addEventListener('click', (e) => {
+          if (dropdownOpen && !dropdown.contains(e.target) && e.target !== input) {
+            closeDropdown();
+          }
+        });
+      }
+
+      /* ── Recipe Filters ── */
+      function initRecipeFilters() {
+        $$('.recipe-chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            $$('.recipe-chip').forEach(c => {
+              c.classList.remove('active');
+              c.setAttribute('aria-pressed', 'false');
+            });
+            chip.classList.add('active');
+            chip.setAttribute('aria-pressed', 'true');
+            recipeFilter = chip.dataset.meal;
+            renderRecipes();
+          });
+        });
+      }
+
+      function initRecipeSort() {
+        const sortSelect = $('#recipe-sort');
+        if (sortSelect) {
+          sortSelect.addEventListener('change', () => {
+            recipeSort = sortSelect.value;
+            renderRecipes();
+          });
+        }
+      }
+
+      /* ── Save Options ── */
+      function initSaveOptions() {
+        // Meal type selector
+        $$('.meal-chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            $$('.meal-chip').forEach(c => {
+              c.classList.remove('active');
+              c.setAttribute('aria-pressed', 'false');
+            });
+            chip.classList.add('active');
+            chip.setAttribute('aria-pressed', 'true');
+            selectedMealType = chip.dataset.meal;
+          });
+        });
+
+        // Servings input
+        const servingsInput = $('#builder-save-servings');
+        if (servingsInput) {
+          servingsInput.addEventListener('change', () => {
+            selectedServings = Math.max(1, parseInt(servingsInput.value) || 1);
+            servingsInput.value = selectedServings;
+          });
+        }
+      }
+
+      /* ── Keyboard Shortcuts ── */
+      function initKeyboardShortcuts() {
+        const ing = $('#builder-ingredient-input');
+        const grams = $('#builder-grams-input');
+        const save = $('#builder-save-name');
+
+        if (ing) ing.addEventListener('keydown', e => { if (e.key === 'Enter') addIngredient(); });
+        if (grams) grams.addEventListener('keydown', e => { if (e.key === 'Enter') addIngredient(); });
+        if (save) save.addEventListener('keydown', e => { if (e.key === 'Enter') saveRecipe(); });
+
+        // Validation
+        if (ing) {
+          ing.addEventListener('blur', () => {
+            const v = ing.value.trim();
+            if (v && !lookupKey(v)) ing.classList.add('invalid');
+            else ing.classList.remove('invalid');
+          });
+          ing.addEventListener('input', () => ing.classList.remove('invalid'));
+        }
+      }
+
+      /* ── Lookup ── */
+      function lookupKey(name) {
+        const lower = name.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        // Exact match first
+        for (const [key, entry] of Object.entries(MACROS_DB)) {
+          const dl = (entry.display || key).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          if (dl === lower) return key;
+        }
+        // Partial match
+        for (const [key, entry] of Object.entries(MACROS_DB)) {
+          const dl = (entry.display || key).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          if (dl.includes(lower) || lower.includes(dl)) return key;
+        }
+        return null;
+      }
+
+      /* ── Calculations ── */
+      function calcMacros(key, grams) {
+        const entry = MACROS_DB[key];
+        if (!entry || grams <= 0) return { cal: 0, pro: 0, car: 0, gra: 0 };
+        const f = grams / 100;
+        return { cal: entry.cal * f, pro: entry.pro * f, car: entry.car * f, gra: entry.gra * f };
+      }
+
+      function getTotals() {
+        let cal = 0, pro = 0, car = 0, gra = 0;
+        ingredients.forEach(i => {
+          cal += i.macros.cal;
+          pro += i.macros.pro;
+          car += i.macros.car;
+          gra += i.macros.gra;
+        });
+        return { cal, pro, car, gra };
+      }
+
+      /* ── Add Ingredient ── */
+      function addIngredient() {
+        const input = $('#builder-ingredient-input');
+        const gramsInput = $('#builder-grams-input');
+        const name = input?.value.trim();
+        const grams = parseFloat(gramsInput?.value) || 0;
+
+        if (!name) { input?.focus(); return; }
+        if (grams <= 0) { gramsInput?.focus(); return; }
+
+        const key = lookupKey(name);
+        const macros = key ? calcMacros(key, grams) : { cal: 0, pro: 0, car: 0, gra: 0 };
+
+        ingredients.push({ key, name, grams, macros });
+        input.value = '';
+        gramsInput.value = '100';
+        input.classList.remove('invalid');
+        render();
+        input.focus();
+      }
+
+      /* ── Remove Ingredient ── */
+      function removeIngredient(idx) {
+        ingredients.splice(idx, 1);
+        render();
+      }
+
+      /* ── Render ── */
+      function render() {
+        const listEl = $('#builder-ingredients-list');
+        const totalsEl = $('#builder-macro-totals');
+        const bar = $('#builder-macro-bar');
+        const stickyBar = $('#sticky-bar');
+
+        if (!listEl) return;
+
+        if (ingredients.length === 0) {
+          listEl.innerHTML = '<div class="ing-empty">Agregá tu primer ingrediente para comenzar</div>';
+          if (totalsEl) totalsEl.innerHTML = '';
+          if (bar) {
+            bar.innerHTML = '<div class="macro-segment pro" style="width:0%"></div><div class="macro-segment car" style="width:0%"></div><div class="macro-segment gra" style="width:0%"></div>';
+          }
+          if (stickyBar) stickyBar.classList.remove('visible');
+          return;
+        }
+
+        // Show sticky bar
+        if (stickyBar) stickyBar.classList.add('visible');
+
+        // Build ingredient rows with DocumentFragment for efficiency
+        const fragment = document.createDocumentFragment();
+        ingredients.forEach((ing, idx) => {
+          const u = !ing.key;
+          const row = document.createElement('div');
+          row.className = 'ing-row';
+          row.innerHTML = `
+            <span class="name">${escapeHtml(ing.name)}${u ? ' <span class="unknown">⚠ No encontrado</span>' : ''}</span>
+            <span class="grams">${Math.round(ing.grams)}g</span>
+            <span class="macro pro">${u ? '—' : ing.macros.pro.toFixed(1) + 'g'}</span>
+            <span class="macro car">${u ? '—' : ing.macros.car.toFixed(1) + 'g'}</span>
+            <span class="macro gra">${u ? '—' : ing.macros.gra.toFixed(1) + 'g'}</span>
+            <span class="macro cal">${u ? '—' : Math.round(ing.macros.cal)}</span>
+            <button class="btn-remove" onclick="Builder.removeIngredient(${idx})" aria-label="Eliminar ${escapeHtml(ing.name)}" title="Eliminar">×</button>
+          `;
+          fragment.appendChild(row);
+        });
+
+        listEl.innerHTML = '';
+        listEl.appendChild(fragment);
+
+        // Update macro bar
+        const t = getTotals();
+        const tm = t.pro + t.car + t.gra || 1;
+        if (bar) {
+          bar.innerHTML = `<div class="macro-segment pro" style="width:${(t.pro / tm * 100).toFixed(1)}%"></div><div class="macro-segment car" style="width:${(t.car / tm * 100).toFixed(1)}%"></div><div class="macro-segment gra" style="width:${(t.gra / tm * 100).toFixed(1)}%"></div>`;
+        }
+
+        // Update totals
+        if (totalsEl) {
+          totalsEl.innerHTML = `
+            <div class="macro-total"><div class="val">${t.pro.toFixed(1)}g</div><div class="lbl pro">Proteínas</div></div>
+            <div class="macro-total"><div class="val">${t.car.toFixed(1)}g</div><div class="lbl car">Carbohidratos</div></div>
+            <div class="macro-total"><div class="val">${t.gra.toFixed(1)}g</div><div class="lbl gra">Grasas</div></div>
+            <div class="macro-total"><div class="val">${Math.round(t.cal)}</div><div class="lbl cal">Calorías</div></div>
+          `;
+        }
+
+        // Update sticky bar
+        updateStickyBar(t);
+      }
+
+      function updateStickyBar(t) {
+        const stickyCal = $('#sticky-cal');
+        const stickyPro = $('#sticky-pro');
+        const stickyCar = $('#sticky-car');
+        const stickyGra = $('#sticky-gra');
+
+        if (stickyCal) stickyCal.textContent = Math.round(t.cal);
+        if (stickyPro) stickyPro.textContent = t.pro.toFixed(1) + 'g';
+        if (stickyCar) stickyCar.textContent = t.car.toFixed(1) + 'g';
+        if (stickyGra) stickyGra.textContent = t.gra.toFixed(1) + 'g';
+      }
+
+      /* ── Recipes (new structure) ── */
+      function loadRecipes() {
+        try {
+          const data = localStorage.getItem('fp_recipes');
+          recipes = data ? JSON.parse(data) : [];
+        } catch (e) {
+          // Quota exceeded or parse error
+          recipes = [];
+        }
+      }
+
+      function persistRecipes() {
+        try {
+          localStorage.setItem('fp_recipes', JSON.stringify(recipes));
+        } catch (e) {
+          toast('Error: almacenamiento lleno', '');
+        }
+      }
+
+      function saveRecipe() {
+        const nameInput = $('#builder-save-name');
+        const name = nameInput?.value.trim();
+
+        if (!name || ingredients.length === 0) return;
+
+        const t = getTotals();
+        const recipe = {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+          name: name,
+          mealType: selectedMealType,
+          servings: selectedServings,
+          ingredients: JSON.parse(JSON.stringify(ingredients)),
+          totals: { cal: t.cal, pro: t.pro, car: t.car, gra: t.gra },
+          createdAt: new Date().toISOString(),
+          lastUsed: new Date().toISOString(),
+          useCount: 0
+        };
+
+        recipes.push(recipe);
+        persistRecipes();
+        nameInput.value = '';
+        const servingsInput = $('#builder-save-servings');
+        if (servingsInput) servingsInput.value = 1;
+        selectedServings = 1;
+        renderRecipes();
+        toast('"' + name + '" guardada', 'success');
+      }
+
+      function loadRecipe(id) {
+        const recipe = recipes.find(r => r.id === id);
+        if (!recipe) return;
+
+        ingredients = JSON.parse(JSON.stringify(recipe.ingredients));
+        recipe.useCount++;
+        recipe.lastUsed = new Date().toISOString();
+        persistRecipes();
+        render();
+        renderRecipes();
+        toast('"' + recipe.name + '" cargada', 'success');
+
+        // Scroll to builder
+        $('#builder-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      function deleteRecipe(id) {
+        const recipe = recipes.find(r => r.id === id);
+        if (!recipe) return;
+
+        const name = recipe.name;
+        recipes = recipes.filter(r => r.id !== id);
+        persistRecipes();
+        renderRecipes();
+        if (name) toast('"' + name + '" eliminada', '');
+      }
+
+      function getSortedFilteredRecipes() {
+        let list = [...recipes];
+
+        // Filter by meal type
+        if (recipeFilter !== 'all') {
+          list = list.filter(r => r.mealType === recipeFilter);
+        }
+
+        // Sort
+        switch (recipeSort) {
+          case 'recent':
+            list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            break;
+          case 'used':
+            list.sort((a, b) => b.useCount - a.useCount);
+            break;
+          case 'alpha':
+            list.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+            break;
+        }
+
+        return list;
+      }
+
+      function renderRecipes() {
+        const listEl = $('#builder-saved-list');
+        if (!listEl) return;
+
+        const list = getSortedFilteredRecipes();
+
+        if (list.length === 0) {
+          listEl.innerHTML = '<div class="saved-empty">No hay recetas guardadas aún</div>';
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        list.forEach(recipe => {
+          const t = recipe.totals;
+          const meal = MEAL_TYPES[recipe.mealType] || MEAL_TYPES.almuerzo;
+          const lastUsed = formatDate(recipe.lastUsed);
+
+          const card = document.createElement('div');
+          card.className = 'saved-card';
+          card.innerHTML = `
+            <div class="saved-card-header">
+              <span class="meal-icon">${meal.emoji}</span>
+              <div class="info">
+                <div class="name">${escapeHtml(recipe.name)}</div>
+                <div class="meta">${recipe.ingredients.length} ingredientes · ${recipe.servings} porción${recipe.servings > 1 ? 'es' : ''} · ${lastUsed}</div>
+              </div>
+              <span class="use-count">${recipe.useCount}×</span>
+            </div>
+            <div class="saved-card-macros">
+              <div class="saved-card-macro pro"><div class="val">${t.pro.toFixed(0)}g</div><div class="lbl">Pro</div></div>
+              <div class="saved-card-macro car"><div class="val">${t.car.toFixed(0)}g</div><div class="lbl">Carb</div></div>
+              <div class="saved-card-macro gra"><div class="val">${t.gra.toFixed(0)}g</div><div class="lbl">Gra</div></div>
+              <div class="saved-card-macro cal"><div class="val">${Math.round(t.cal)}</div><div class="lbl">kcal</div></div>
+            </div>
+            <div class="saved-card-actions">
+              <button onclick="Builder.loadRecipe('${recipe.id}')" aria-label="Cargar ${escapeHtml(recipe.name)}">Cargar</button>
+              <button class="btn-quick-add" onclick="Builder.quickAddRecipe('${recipe.id}')" aria-label="Agregar rápido ${escapeHtml(recipe.name)}">⚡ Rápido</button>
+              <button class="btn-del" onclick="Builder.deleteRecipe('${recipe.id}')" aria-label="Eliminar ${escapeHtml(recipe.name)}">×</button>
+            </div>
+          `;
+          fragment.appendChild(card);
+        });
+
+        listEl.innerHTML = '';
+        listEl.appendChild(fragment);
+      }
+
+      function quickAddRecipe(id) {
+        const recipe = recipes.find(r => r.id === id);
+        if (!recipe) return;
+
+        // Add all ingredients to current builder
+        recipe.ingredients.forEach(ing => {
+          const key = lookupKey(ing.name);
+          const macros = key ? calcMacros(key, ing.grams) : { cal: 0, pro: 0, car: 0, gra: 0 };
+          ingredients.push({ key, name: ing.name, grams: ing.grams, macros });
+        });
+
+        // Update recipe usage
+        recipe.useCount++;
+        recipe.lastUsed = new Date().toISOString();
+        persistRecipes();
+
+        render();
+        renderRecipes();
+        toast('"' + recipe.name + '" agregado', 'success');
+      }
+
+      /* ── Utilities ── */
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function formatDate(isoStr) {
+        try {
+          const d = new Date(isoStr);
+          const now = new Date();
+          const diffMs = now - d;
+          const diffMin = Math.floor(diffMs / 60000);
+          const diffHr = Math.floor(diffMs / 3600000);
+          const diffDay = Math.floor(diffMs / 86400000);
+
+          if (diffMin < 1) return 'Ahora';
+          if (diffMin < 60) return `Hace ${diffMin}m`;
+          if (diffHr < 24) return `Hace ${diffHr}h`;
+          if (diffDay < 7) return `Hace ${diffDay}d`;
+          return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+        } catch {
+          return '';
+        }
+      }
+
+      /* ── Public API ── */
+      return {
+        init,
+        addIngredient,
+        removeIngredient,
+        saveRecipe,
+        loadRecipe,
+        deleteRecipe,
+        quickAddRecipe
+      };
+    })();
+
+    /* ═══════════════════════════════════════════════════════════
+       TOAST
+       ═══════════════════════════════════════════════════════════ */
+    function toast(msg, type = '') {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.className = 'toast show' + (type ? ' ' + type : '');
+      clearTimeout(t._t);
+      t._t = setTimeout(() => { t.className = 'toast'; }, 3000);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       BOOT
+       ═══════════════════════════════════════════════════════════ */
+    document.addEventListener('DOMContentLoaded', () => { Builder.init(); });
+  </script>
+</body>
+
+</html>
